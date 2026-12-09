@@ -2,5 +2,114 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shared legacy styles (fade-in animations, dividers, nav underline …) are
-   ported in Phase 2 alongside the components that use them. */
+/*
+ * Shared styles ported from the legacy pages' inline <style> blocks.
+ * Class names are kept where they were used so the markup stays recognisable.
+ */
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(40px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes scrollTrack { 0% { transform: translateX(0) } 100% { transform: translateX(-50%) } }
+
+/* ── Scroll reveal ─────────────────────────────────────────────────────────
+   Only hidden when JS runs (html.js is set before paint), so content is never
+   invisible to no-JS visitors or crawlers. */
+.js .fade-up { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s ease }
+.js .fade-left { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease }
+.js .fade-right { opacity: 0; transform: translateX(40px); transition: opacity .7s ease, transform .7s ease }
+.js .card-anim { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease }
+.js .fade-up.visible, .js .fade-left.visible, .js .fade-right.visible, .js .card-anim.visible { opacity: 1; transform: none }
+
+.animate-fade-up { animation: fadeUp .9s ease both }
+
+/* ── Brand bits ───────────────────────────────────────────────────────────── */
+.divider { width: 60px; height: 3px; background: linear-gradient(90deg, #ad42c9, #6D28D9); border-radius: 2px; margin: 0 auto 1.5rem }
+.bg-brand-grad { background: linear-gradient(135deg, #1D1F7C, #47164e, #6D28D9) }
+
+.nav-link { position: relative; padding-bottom: 4px }
+.nav-link::after { content: ""; display: block; height: 2px; background: #ad42c9; width: 0; transition: width .3s; margin: 0 auto }
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { width: 2rem }
+
+.mobile-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease }
+.mobile-menu.open { grid-template-rows: 1fr }
+.mobile-menu > div { overflow: hidden }
+
+.page-hero { position: relative; height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg, #1D1F7C, #47164e, #6D28D9) }
+
+/* ── Marquees (hero strip, highlight band, event/service galleries) ──────── */
+.marquee { display: flex; width: max-content; animation: scrollTrack var(--marquee-duration, 30s) linear infinite }
+.marquee:hover { animation-play-state: paused }
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.event-card { transition: transform .3s ease, box-shadow .3s ease }
+.event-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 0, 0, .1) }
+.zoom-on-hover img { transition: transform .4s ease }
+.zoom-on-hover:hover img { transform: scale(1.06) }
+
+.nav-tile { transition: all .25s ease; border: 1px solid #e5e7eb }
+.nav-tile:hover { border-color: #6D28D9; background: #F9F7FF; transform: translateX(4px) }
+
+.value-card { background: #F9F7FF; border-radius: 1rem; padding: 1.5rem; border: 1px solid transparent; transition: all .3s ease }
+.value-card:hover { border-color: #6D28D9; background: white; box-shadow: 0 10px 30px rgba(109, 40, 217, .1) }
+
+.team-card { position: relative; border-radius: 1rem; overflow: hidden }
+.team-card img { transition: transform .5s ease }
+.team-card:hover img { transform: scale(1.06) }
+.team-card .info { position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem; background: linear-gradient(to top, rgba(0, 0, 0, .7), transparent); color: white; transform: translateY(5px); transition: transform .3s ease }
+.team-card:hover .info { transform: translateY(0) }
+
+.milestone-card { background: white; border-radius: 1.25rem; padding: 1.75rem; box-shadow: 0 4px 20px rgba(0, 0, 0, .06); border: 1px solid #f3e8ff; transition: all .3s ease }
+.milestone-card:hover { box-shadow: 0 12px 40px rgba(109, 40, 217, .12); border-color: #d8b4fe; transform: translateY(-2px) }
+
+/* ── FAQ accordion ────────────────────────────────────────────────────────── */
+.faq-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease }
+.faq-content > div { overflow: hidden }
+.faq-item.open .faq-content { grid-template-rows: 1fr }
+.faq-icon { transition: transform .3s ease; display: inline-block }
+.faq-item.open .faq-icon { transform: rotate(45deg) }
+.faq-item.open { background: #F9F7FF }
+
+/* ── Expanding "see more" panel ───────────────────────────────────────────── */
+.expand-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s ease }
+.expand-panel > div { overflow: hidden }
+.expand-panel.open { grid-template-rows: 1fr }
+
+/* ── Journey timeline ─────────────────────────────────────────────────────── */
+.timeline-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #6D28D9, #ad42c9); transform: translateX(-50%) }
+.timeline-dot { position: absolute; left: 50%; top: 1.5rem; width: 16px; height: 16px; background: #6D28D9; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px #6D28D9; transform: translateX(-50%); z-index: 10 }
+.timeline-left { margin-left: 0; margin-right: calc(50% + 40px) }
+.timeline-right { margin-left: calc(50% + 40px); margin-right: 0 }
+@media (max-width: 768px) {
+  .timeline-line, .timeline-dot { left: 24px }
+  .timeline-left, .timeline-right { margin-left: 60px; margin-right: 0 }
+}
+
+/* ── Gallery & lightbox ───────────────────────────────────────────────────── */
+.gallery-item { overflow: hidden; border-radius: 1rem; position: relative }
+.gallery-item img { transition: transform .5s ease }
+.gallery-item:hover img, .gallery-item:focus-visible img { transform: scale(1.08) }
+.gallery-item .overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .5), transparent); opacity: 0; transition: opacity .3s ease; display: flex; align-items: flex-end; padding: 1rem }
+.gallery-item:hover .overlay, .gallery-item:focus-visible .overlay { opacity: 1 }
+
+.filter-btn { transition: all .25s ease; padding: .5rem 1.25rem; border-radius: 9999px; font-size: .875rem; font-weight: 500 }
+.filter-btn[aria-pressed="true"] { background: #6D28D9; color: white }
+.filter-btn[aria-pressed="false"] { background: #f3f4f6; color: #374151 }
+.filter-btn[aria-pressed="false"]:hover { background: #ede5fa; color: #6D28D9 }
+
+/* ── Contact form ─────────────────────────────────────────────────────────── */
+.form-input { width: 100%; border: none; background: white; border-radius: .5rem; padding: .625rem .875rem; font-size: 1rem; outline: none; transition: box-shadow .2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, .1) }
+.form-input:focus { box-shadow: 0 0 0 2px #6D28D9 }
+.form-input[aria-invalid="true"] { box-shadow: 0 0 0 2px #dc2626 }
+.form-input::placeholder { color: #9ca3af }
+.form-label { display: block; font-size: .875rem; font-weight: 500; color: #374151; margin-bottom: .375rem }
+.submit-btn { width: 100%; background: linear-gradient(to right, #ec4899, #8b5cf6, #7c3aed); color: white; padding: .75rem 1.5rem; border-radius: .5rem; font-weight: 600; font-size: .875rem; transition: all .3s ease }
+.submit-btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(109, 40, 217, .3) }
+.submit-btn:disabled { opacity: .7; cursor: progress }
+.check-circle { width: 1.5rem; height: 1.5rem; background: linear-gradient(135deg, #a855f7, #6d28d9); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0 }
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none }
+  .js .fade-up, .js .fade-left, .js .fade-right, .js .card-anim { opacity: 1; transform: none; transition: none }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important }
+}

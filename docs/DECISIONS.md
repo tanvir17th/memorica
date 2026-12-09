@@ -173,6 +173,70 @@ to `events/corporate.png`, which is already there.
 - **Event date:** the form requires it, as FR-7.1 says, but the database column allows
   it to be empty for flexibility.
 
+## Public site (Phase 2)
+
+### D-18 ✅ Rendering: Cache Components with tag-based revalidation
+- **Data:** every public read uses `"use cache"` + `cacheLife("max")` and is tagged
+  (`categories`, `events`, `gallery`, `seo`). Publishing in the CMS (Phase 4) will
+  invalidate those tags, so changes go live at once instead of waiting for a timer.
+- **Daily fallback:** the footer's copyright year uses `cacheLife("days")`, so every
+  page also refreshes at least once a day.
+- **Event and category URLs:** these export `instant = false`, and
+  `partialPrefetching` is off. Known slugs are prerendered. An unknown slug waits
+  for a full render, so `notFound()` returns a real **404 status** rather than a
+  streamed 200, and crawlers get complete HTML.
+- **`generateStaticParams` for events:** it returns both `category` and `slug`.
+  In Next 16.5 the child function is called once with empty params, not once per
+  parent category.
+- **URL-reading client hooks** (the header's active link and the reveal observer)
+  sit inside small `<Suspense>` boundaries. Their fallbacks render the same markup,
+  so the static shell looks identical.
+
+### D-19 ✅ Presentation fixes made while porting
+- **Reveal-on-scroll:** content is hidden only when JavaScript runs (`html.js`), so
+  it can't stay invisible if scripts fail. It is disabled under `prefers-reduced-motion`.
+- **Services hero:** renamed to "Services Crafted Around You". It previously repeated
+  the Events hero.
+- **Small fixes:** the catering service got the correct icon; the hero "Book A Call"
+  button has readable contrast; star ratings are in colour; the journey years are
+  real (2017/2020/2024).
+- **Hidden until real data exists:** social icons, address, hours and map (see the
+  open items).
+- **Gallery grid:** uses dense packing, so removing the duplicate photo (D-15)
+  leaves no hole.
+- **Paragraph text:** event and category text is shown as plain paragraphs for now.
+  Markdown comes with the CMS editor (Phase 4).
+
+### D-20 ✅ Contact form (FR-7) before the back end
+- **One shared schema:** the zod schema in `src/lib/inquiry-schema.ts` is used by
+  both the browser and the server action, so both apply the same rules.
+- **Validation and accessibility:** fields are checked on submit and on blur. A
+  flagged field is re-checked as the visitor types (clearing it on blur moved the
+  layout mid-click). Errors use `aria-invalid` and `aria-describedby`, and focus
+  moves to the first invalid field.
+- **Pre-selected event type:** `?category=<slug>` sets the event type (FR-2.3). The
+  plain form is in the static HTML; the version that reads the URL replaces it once
+  the page loads.
+- **Submission:** until Phase 5 (database, spam protection, email), the server
+  action validates the input and replies that online booking is being connected.
+
+### D-21 ✅ Media delivery
+- **Images:** delivered through a custom `next/image` loader that builds Cloudinary
+  `f_auto,q_auto,c_limit,w_<n>` URLs. Format negotiation works: current Chromium
+  receives JPEG XL, others WebP or AVIF. The full gallery is about 316 KB.
+- **Video:** progressive `f_auto:video` for now. Adaptive streaming (HLS) can come
+  later if long videos are uploaded.
+
+### D-22 ✅ 404 and legal pages
+- **404 page:** a branded page with the site header and footer, used both for
+  unmatched URLs and for `notFound()`, and marked `noindex` (FR-8). When the 404
+  comes from `notFound()`, the browser receives its `<title>` with the streamed
+  page data and applies it once the page loads.
+- **Legal pages:** `/privacy` and `/terms` are `noindex` placeholders until the
+  owner supplies the text.
+- **Legacy URLs:** the old `.html` addresses redirect with an explicit **301**
+  (Next's `permanent` option would send 308).
+
 ---
 
 ## Open items for the owner
