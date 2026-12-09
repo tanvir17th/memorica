@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Our Journey | Memorica</title>
+  <link rel="icon" href="icon.png" type="image/png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:"Plus Jakarta Sans",sans-serif}
+    .font-antic{font-family:"Playfair Display",serif}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes scrollTrack{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .fade-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-left.visible{opacity:1;transform:translateX(0)}
+    .fade-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-right.visible{opacity:1;transform:translateX(0)}
+    .card-anim{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .card-anim.visible{opacity:1;transform:translateY(0)}
+    #mobile-menu{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    #mobile-menu.open{max-height:400px}
+    .divider{width:60px;height:3px;background:linear-gradient(90deg,#ad42c9,#6D28D9);border-radius:2px;margin:0 auto 1.5rem}
+    .nav-link::after{content:"";display:block;height:2px;background:#ad42c9;width:0;transition:width .3s;margin:0 auto}
+    .nav-link:hover::after,.nav-link.active::after{width:2rem}
+    /* Timeline */
+    .timeline-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,#6D28D9,#ad42c9);transform:translateX(-50%)}
+    .timeline-dot{position:absolute;left:50%;width:16px;height:16px;background:#6D28D9;border-radius:50%;border:3px solid white;box-shadow:0 0 0 3px #6D28D9;transform:translateX(-50%);z-index:10}
+    .timeline-item:nth-child(odd) .timeline-content{margin-left:0;margin-right:calc(50% + 40px)}
+    .timeline-item:nth-child(even) .timeline-content{margin-left:calc(50% + 40px);margin-right:0}
+    @media(max-width:768px){
+      .timeline-line{left:24px}
+      .timeline-dot{left:24px}
+      .timeline-item:nth-child(odd) .timeline-content,.timeline-item:nth-child(even) .timeline-content{margin-left:60px;margin-right:0}
+    }
+    .gallery-scroll{display:flex;gap:1rem;animation:scrollTrack 30s linear infinite;width:max-content}
+    .gallery-scroll:hover{animation-play-state:paused}
+    .milestone-card{background:white;border-radius:1.25rem;padding:1.75rem;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #f3e8ff;transition:all .3s ease}
+    .milestone-card:hover{box-shadow:0 12px 40px rgba(109,40,217,.12);border-color:#d8b4fe;transform:translateY(-2px)}
+  </style>
+</head>
+<body class="antialiased bg-white">
+
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+  <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+    <a href="index.html"><img src="logo.svg" alt="Memorica" class="h-10 w-auto"/></a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="index.html" class="nav-link text-sm font-medium text-gray-600">Home</a>
+      <a href="events.html" class="nav-link text-sm font-medium text-gray-600">Events</a>
+      <a href="services.html" class="nav-link text-sm font-medium text-gray-600">Services</a>
+      <a href="gallery.html" class="nav-link text-sm font-medium text-gray-600">Gallery</a>
+      <a href="journey.html" class="nav-link active text-sm font-medium text-[#ad42c9]">Our Journey</a>
+      <a href="about.html" class="nav-link text-sm font-medium text-gray-600">About Us</a>
+    </div>
+    <a href="contact.html" class="hidden md:block bg-[#a948cc] hover:bg-[#8130b6] text-white text-sm font-medium py-2 px-5 rounded-lg transition-colors">Get Started</a>
+    <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden bg-white border-t">
+    <div class="flex flex-col px-4 py-2 gap-1">
+      <a href="index.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Home</a>
+      <a href="events.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Events</a>
+      <a href="services.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Services</a>
+      <a href="gallery.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Gallery</a>
+      <a href="journey.html" class="py-2 px-3 text-[#ad42c9] font-medium rounded-lg bg-purple-50">Our Journey</a>
+      <a href="about.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">About Us</a>
+      <a href="contact.html" class="mt-2 py-2 px-3 bg-[#a948cc] text-white font-medium rounded-lg text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="relative h-72 flex flex-col items-center justify-center overflow-hidden" style="background:linear-gradient(135deg,#1D1F7C,#47164e,#6D28D9)">
+  <div class="absolute inset-0" style="background:url('journey/journey1.png') center/cover;opacity:.2"></div>
+  <div class="relative z-10 text-center text-white px-4">
+    <h1 class="font-antic text-4xl md:text-6xl mb-3" style="animation:fadeUp .9s ease forwards">Explore Memorica Journey</h1>
+    <p class="text-xl text-white/80 font-antic" style="animation:fadeUp 1s .2s ease both">Creating Unforgettable Moments Since 2017</p>
+  </div>
+</header>
+
+<div class="container mx-auto px-4 py-16 max-w-6xl">
+
+  <!-- Intro -->
+  <div class="text-center mb-16 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-4xl text-[#1D1F7C] mb-4">Our Story</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto leading-relaxed">From a small passionate team to a full-service event management company — here's how Memorica grew into the brand it is today.</p>
+  </div>
+
+  <!-- Photo grid -->
+  <div class="grid md:grid-cols-2 gap-4 mb-16 card-anim">
+    <div class="rounded-3xl overflow-hidden md:row-span-2 group">
+      <img src="journey/journey1.png" alt="Journey" class="w-full h-full object-cover min-h-[320px] group-hover:scale-105 transition-transform duration-700"/>
+    </div>
+    <div class="rounded-3xl overflow-hidden group">
+      <img src="journey/journey2.png" alt="Journey" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-700"/>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="rounded-3xl overflow-hidden group"><img src="journey/journey3.png" alt="Journey" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-700"/></div>
+      <div class="rounded-3xl overflow-hidden group"><img src="journey/journey4.png" alt="Journey" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-700"/></div>
+    </div>
+  </div>
+
+  <!-- Scrolling gallery -->
+  <div class="overflow-hidden rounded-2xl mb-20">
+    <div class="gallery-scroll py-2">
+      <img src="events-page/wedding-1.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-2.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-3.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-4.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-5.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events/wedding.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="services/service1.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-1.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-2.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-3.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-4.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events-page/wedding-5.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="events/wedding.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+      <img src="services/service1.png" alt="" class="h-44 w-64 object-cover rounded-xl flex-shrink-0"/>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="text-center mb-16 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-4xl text-[#1D1F7C] mb-4">Milestones That Shaped Us</h2>
+    <p class="text-gray-500 max-w-xl mx-auto">Every great journey has defining moments — here are ours.</p>
+  </div>
+
+  <div class="relative pb-12" style="min-height:600px">
+    <div class="timeline-line"></div>
+
+    <!-- 2017 -->
+    <div class="timeline-item relative mb-16 fade-up">
+      <div class="timeline-dot" style="top:1.5rem"></div>
+      <div class="timeline-content">
+        <div class="milestone-card">
+          <div class="text-xs text-[#6D28D9] font-semibold mb-2 tracking-wider">2017</div>
+          <h3 class="text-xl font-semibold text-[#1D1F7C] mb-2">The Beginning</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">Memorica was founded by a small team of passionate event enthusiasts with a dream to create events that people would remember forever. Our first event was a small but perfectly executed wedding reception.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2018 -->
+    <div class="timeline-item relative mb-16 fade-up">
+      <div class="timeline-dot" style="top:1.5rem"></div>
+      <div class="timeline-content">
+        <div class="milestone-card">
+          <div class="text-xs text-[#6D28D9] font-semibold mb-2 tracking-wider">2018</div>
+          <h3 class="text-xl font-semibold text-[#1D1F7C] mb-2">First Corporate Client</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">We secured our first major corporate contract — a 500-person annual conference for a leading tech company. This marked our entry into the corporate events space and proved our versatility.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2020 -->
+    <div class="timeline-item relative mb-16 fade-up">
+      <div class="timeline-dot" style="top:1.5rem"></div>
+      <div class="timeline-content">
+        <div class="milestone-card">
+          <div class="text-xs text-[#6D28D9] font-semibold mb-2 tracking-wider">2020</div>
+          <h3 class="text-xl font-semibold text-[#1D1F7C] mb-2">Pivot to Virtual Events</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">During the global pandemic, we innovated and adapted by launching our virtual event services. We successfully hosted over 50 virtual events, helping organizations stay connected during challenging times.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2022 -->
+    <div class="timeline-item relative mb-16 fade-up">
+      <div class="timeline-dot" style="top:1.5rem"></div>
+      <div class="timeline-content">
+        <div class="milestone-card">
+          <div class="text-xs text-[#6D28D9] font-semibold mb-2 tracking-wider">2022</div>
+          <h3 class="text-xl font-semibold text-[#1D1F7C] mb-2">100+ Events Milestone</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">We celebrated managing our 100th event and expanded our team to 30+ professionals. This year also saw us win our first industry award for "Best Event Management Company of the Year."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2024 -->
+    <div class="timeline-item relative mb-16 fade-up">
+      <div class="timeline-dot" style="top:1.5rem"></div>
+      <div class="timeline-content">
+        <div class="milestone-card border-[#6D28D9]" style="border-color:#6D28D9">
+          <div class="text-xs text-[#6D28D9] font-semibold mb-2 tracking-wider">2024 — Today</div>
+          <h3 class="text-xl font-semibold text-[#1D1F7C] mb-2">500+ Events & Growing</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">Today, Memorica stands as one of the most trusted event management companies, having delivered 500+ events across 8+ categories with a team of 50+ passionate professionals. Our journey continues!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center py-16 bg-gradient-to-r from-[#1D1F7C] via-[#47164e] to-[#6D28D9] rounded-3xl px-8 fade-up mt-8">
+    <h2 class="font-antic text-3xl md:text-4xl text-white mb-4">Become Part of Our Story</h2>
+    <p class="text-white/80 mb-8 max-w-xl mx-auto">Every event we create becomes a new chapter in our journey. Let's write yours together.</p>
+    <a href="contact.html" class="inline-block bg-white text-[#6D28D9] font-semibold px-8 py-3 rounded-xl hover:bg-purple-50 transition-all hover:scale-105 shadow-lg">Start Your Event Journey</a>
+  </div>
+
+</div>
+
+<footer class="bg-[#f1ecfb] py-14 px-4 relative overflow-hidden mt-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-1"><img src="logo.svg" alt="Memorica" class="h-10 mb-4"/><p class="text-[#1D1F7C] text-xl font-antic mb-5 leading-snug">Together, let's make your next event a cherished memory.</p><a href="contact.html" class="inline-flex items-center gap-2 bg-[#a948cc] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#8130b6] transition-colors">Get Started <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5H19V11"/><path d="M19 5L5 19"/></svg></a></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Important</h3><div class="flex flex-col gap-2"><a href="index.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Home</a><a href="events.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Events</a><a href="services.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Services</a><a href="gallery.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Gallery</a><a href="journey.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Our Journey</a><a href="about.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">About Us</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Legal</h3><div class="flex flex-col gap-2"><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Privacy Policy</a><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Terms &amp; Conditions</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Contact</h3><a href="mailto:memorica.event@gmail.com" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>memorica.event@gmail.com</a></div>
+    </div>
+    <div class="flex flex-col-reverse md:flex-row items-center justify-between pt-6 border-t border-purple-200 gap-4">
+      <p class="text-sm text-gray-500">Copyright &copy; 2024 Memorica &mdash; All Rights Reserved</p>
+      <div class="flex gap-3">
+        <a href="https://www.facebook.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <img src="feather.svg" alt="" class="hidden md:block absolute right-8 bottom-8 w-24 opacity-20 pointer-events-none"/>
+</footer>
+
+<script>
+document.getElementById("menu-btn").addEventListener("click",()=>document.getElementById("mobile-menu").classList.toggle("open"));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.1});
+document.querySelectorAll(".fade-up,.fade-left,.fade-right,.card-anim").forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

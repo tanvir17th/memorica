@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crafting Memories with Memorica</title>
+  <link rel="icon" href="icon.png" type="image/png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: "Plus Jakarta Sans", sans-serif; }
+    .font-antic { font-family: "Playfair Display", serif; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes scrollTrack { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .fade-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-left.visible{opacity:1;transform:translateX(0)}
+    .fade-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-right.visible{opacity:1;transform:translateX(0)}
+    .card-anim{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .card-anim.visible{opacity:1;transform:translateY(0)}
+    .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.2s ease}
+    .hero-track{display:flex;gap:16px;animation:scrollTrack 22s linear infinite;width:max-content}
+    .hero-track:hover{animation-play-state:paused}
+    #mobile-menu{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    #mobile-menu.open{max-height:400px}
+    .testimonial-slide{display:none;animation:fadeIn .5s ease}
+    .testimonial-slide.active{display:block}
+    .faq-content{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    .faq-content.open{max-height:300px}
+    .faq-icon{transition:transform .3s ease;display:inline-block}
+    .faq-item.open .faq-icon{transform:rotate(45deg)}
+    .faq-item.open{background:#F9F7FF}
+    .events-more{max-height:0;overflow:hidden;transition:max-height .7s ease}
+    .events-more.open{max-height:2000px}
+    .service-card img{transition:transform .4s ease}
+    .service-card:hover img{transform:scale(1.06)}
+    .event-card{transition:transform .3s ease,box-shadow .3s ease}
+    .event-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.1)}
+    .divider{width:60px;height:3px;background:linear-gradient(90deg,#ad42c9,#6D28D9);border-radius:2px;margin:0 auto 1.5rem}
+    .nav-link{position:relative;padding-bottom:4px}
+    .nav-link::after{content:"";display:block;height:2px;background:#ad42c9;width:0;transition:width .3s;margin:0 auto}
+    .nav-link:hover::after,.nav-link.active::after{width:2rem}
+    .t-dot{transition:all .3s ease}
+    .bg-brand-grad{background:linear-gradient(135deg,#1D1F7C,#47164e,#6D28D9)}
+    .star{width:1rem;height:1rem;fill:#FBBF24}
+  </style>
+</head>
+<body class="antialiased bg-white">
+
+<!-- NAVBAR -->
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+  <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+    <a href="index.html" class="flex items-center">
+      <img src="logo.svg" alt="Memorica" class="h-10 w-auto"/>
+    </a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="index.html" class="nav-link active text-sm font-medium text-[#ad42c9]">Home</a>
+      <a href="events.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Events</a>
+      <a href="services.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Services</a>
+      <a href="gallery.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Gallery</a>
+      <a href="journey.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Our Journey</a>
+      <a href="about.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">About Us</a>
+    </div>
+    <a href="contact.html" class="hidden md:block bg-[#a948cc] hover:bg-[#8130b6] transition-colors text-white text-sm font-medium py-2 px-5 rounded-lg">Get Started</a>
+    <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden bg-white border-t">
+    <div class="flex flex-col px-4 py-2 gap-1">
+      <a href="index.html" class="py-2 px-3 text-[#ad42c9] font-medium rounded-lg bg-purple-50">Home</a>
+      <a href="events.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Events</a>
+      <a href="services.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Services</a>
+      <a href="gallery.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Gallery</a>
+      <a href="journey.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Our Journey</a>
+      <a href="about.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">About Us</a>
+      <a href="contact.html" class="mt-2 py-2 px-3 bg-[#a948cc] text-white font-medium rounded-lg text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+  <div id="hero-bg" class="absolute inset-0 z-0">
+    <div class="hero-slide" style="background-image:url('hero/hero1.png');opacity:1"></div>
+    <div class="hero-slide" style="background-image:url('hero/hero2.png');opacity:0"></div>
+    <div class="hero-slide" style="background-image:url('hero/hero3.png');opacity:0"></div>
+    <div class="hero-slide" style="background-image:url('hero/hero4.png');opacity:0"></div>
+    <div class="hero-slide" style="background-image:url('hero/hero5.png');opacity:0"></div>
+  </div>
+  <div class="absolute inset-0 z-[1] bg-black/55 backdrop-blur-[3px]"></div>
+  <div class="relative z-10 text-white text-center px-4 pt-10 pb-60" style="animation:fadeUp .9s ease forwards">
+    <h1 class="font-antic text-5xl md:text-7xl leading-tight mb-6">Crafting Moments <br/>Creating Memories</h1>
+    <p class="text-xl md:text-2xl mb-8 text-white/85 max-w-2xl mx-auto" style="animation:fadeUp 1s .2s ease both">We design extraordinary events that transform your special occasions into lifelong memories.</p>
+    <div class="flex items-center justify-center gap-4 mb-8" style="animation:fadeUp 1s .35s ease both">
+      <div class="flex">
+        <img src="welcome-section/female1.png" alt="" class="w-10 h-10 rounded-full border-2 border-white object-cover -mr-2"/>
+        <img src="welcome-section/male1.png" alt="" class="w-10 h-10 rounded-full border-2 border-white object-cover -mr-2"/>
+        <img src="welcome-section/female2.png" alt="" class="w-10 h-10 rounded-full border-2 border-white object-cover"/>
+      </div>
+      <span class="w-10 h-10 flex items-center justify-center rounded-full bg-[#8130b6] text-xs font-bold">100+</span>
+      <span class="text-sm font-medium">Satisfied Clients</span>
+    </div>
+    <a href="contact.html" class="inline-block bg-white text-[#8130b6] font-semibold px-6 py-2.5 rounded-xl hover:bg-purple-50 transition-all shadow-lg hover:scale-105" style="animation:fadeUp 1s .5s ease both">Book A Call</a>
+  </div>
+  <!-- Bottom horizontal scroll -->
+  <div class="absolute bottom-0 left-0 right-0 z-10 pb-4 overflow-hidden h-56">
+    <div class="hero-track">
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden border-4 border-white shadow-xl flex-shrink-0"><img src="hero/hero1.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0 mt-4"><img src="hero/hero2.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0"><img src="hero/hero3.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0 mt-4"><img src="hero/hero4.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0"><img src="hero/hero5.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden border-4 border-white shadow-xl flex-shrink-0 mt-4"><img src="hero/hero1.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0"><img src="hero/hero2.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0 mt-4"><img src="hero/hero3.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0"><img src="hero/hero4.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="w-32 h-48 md:w-36 md:h-52 rounded-2xl overflow-hidden shadow-xl flex-shrink-0 mt-4"><img src="hero/hero5.png" alt="" class="w-full h-full object-cover"/></div>
+    </div>
+  </div>
+  <div class="absolute bottom-64 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+    <span class="hero-dot w-2 h-2 rounded-full bg-white cursor-pointer" data-idx="0" style="opacity:1"></span>
+    <span class="hero-dot w-2 h-2 rounded-full bg-white cursor-pointer" data-idx="1" style="opacity:.4"></span>
+    <span class="hero-dot w-2 h-2 rounded-full bg-white cursor-pointer" data-idx="2" style="opacity:.4"></span>
+    <span class="hero-dot w-2 h-2 rounded-full bg-white cursor-pointer" data-idx="3" style="opacity:.4"></span>
+    <span class="hero-dot w-2 h-2 rounded-full bg-white cursor-pointer" data-idx="4" style="opacity:.4"></span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="bg-brand-grad py-10">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 px-6 text-center text-white">
+    <div class="fade-up"><div class="text-4xl font-bold font-antic">500+</div><div class="text-sm text-white/70 mt-1">Events Managed</div></div>
+    <div class="fade-up"><div class="text-4xl font-bold font-antic">100+</div><div class="text-sm text-white/70 mt-1">Happy Clients</div></div>
+    <div class="fade-up"><div class="text-4xl font-bold font-antic">8+</div><div class="text-sm text-white/70 mt-1">Years Experience</div></div>
+    <div class="fade-up"><div class="text-4xl font-bold font-antic">50+</div><div class="text-sm text-white/70 mt-1">Team Experts</div></div>
+  </div>
+</div>
+
+<!-- EVENTS WE COVER -->
+<section class="px-4 py-20 md:px-6 max-w-7xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4">Events We Cover for You</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto">From intimate gatherings to grand celebrations, we bring your vision to life with flawless precision.</p>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+    <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group card-anim">
+      <div class="relative h-52 overflow-hidden"><img src="events/wedding.png" alt="Wedding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+      <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Wedding</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Engagement</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Mehendi</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Honeymoon</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Reception</span>
+        </div>
+      </div>
+    </div>
+    <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group card-anim" style="transition-delay:.1s">
+      <div class="relative h-52 overflow-hidden"><img src="events/corporate.png" alt="Corporate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+      <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Corporate Events</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Seminar</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Product Launch</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Award Ceremony</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Trade Show</span>
+        </div>
+      </div>
+    </div>
+    <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group card-anim" style="transition-delay:.2s">
+      <div class="relative h-52 overflow-hidden"><img src="events/festive.png" alt="Festive" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+      <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Festive</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Stage Show</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Cultural Event</span>
+          <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Comedy Show</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="events-more" id="events-more">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6 pt-0">
+      <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group">
+        <div class="relative h-52 overflow-hidden"><img src="events/academic.png" alt="Academic" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+        <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Academic Events</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Graduation</span>
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Convocation</span>
+          </div>
+        </div>
+      </div>
+      <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group">
+        <div class="relative h-52 overflow-hidden"><img src="events/charity.png" alt="Charity" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+        <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Charity Events</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Fundraiser</span>
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Gala Dinner</span>
+          </div>
+        </div>
+      </div>
+      <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group">
+        <div class="relative h-52 overflow-hidden"><img src="events/virtual.png" alt="Virtual" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+        <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Virtual Events</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Webinar</span>
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Online Concert</span>
+          </div>
+        </div>
+      </div>
+      <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group">
+        <div class="relative h-52 overflow-hidden"><img src="events/government.png" alt="Government" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+        <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Government Events</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">State Ceremony</span>
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Public Forum</span>
+          </div>
+        </div>
+      </div>
+      <div class="event-card bg-gray-50 rounded-3xl overflow-hidden group">
+        <div class="relative h-52 overflow-hidden"><img src="events/private.png" alt="Private" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
+        <div class="p-6"><h3 class="text-xl font-semibold text-[#1E1B4B] mb-4">Private Events</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Birthday</span>
+            <span class="px-3 py-1 text-sm bg-[#ede5fa] text-[#6D28D9] rounded-full hover:bg-[#6D28D9] hover:text-white transition-colors cursor-pointer">Anniversary</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-center mt-2">
+    <button id="see-more-btn" onclick="toggleEvents()" class="flex items-center gap-2 bg-[#6D28D9] hover:bg-[#5B21B6] text-white rounded-full px-8 py-2.5 font-medium transition-colors">
+      <span id="see-more-text">See More Events</span>
+      <svg id="see-more-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transition:transform .3s"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="px-4 py-20 md:px-6 max-w-7xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4">Services, Made for You</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto">Full-suite event services handled by experts — so you can simply enjoy the moment.</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 fade-up">
+    <div class="service-card relative rounded-3xl overflow-hidden col-span-2 h-52 cursor-pointer group">
+      <img src="services/service1.png" alt="Planning" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold text-lg">Event Planning &amp; Design</span></div>
+    </div>
+    <div class="service-card relative rounded-3xl overflow-hidden h-52 cursor-pointer group">
+      <img src="services/service2.png" alt="Decor" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold">Decor &amp; Ambiance</span></div>
+    </div>
+    <div class="service-card relative rounded-3xl overflow-hidden h-52 cursor-pointer group">
+      <img src="services/service3.png" alt="Florals" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold">Floral Arrangements</span></div>
+    </div>
+    <div class="service-card relative rounded-3xl overflow-hidden h-52 cursor-pointer group">
+      <img src="services/service4.png" alt="Entertainment" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold">Entertainment</span></div>
+    </div>
+    <div class="service-card relative rounded-3xl overflow-hidden col-span-2 h-52 cursor-pointer group">
+      <img src="services/service5.png" alt="AV" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold text-lg">Audio-Visual &amp; Tech Support</span></div>
+    </div>
+    <div class="service-card relative rounded-3xl overflow-hidden h-52 cursor-pointer group">
+      <img src="services/service6.png" alt="Catering" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-semibold">Food &amp; Catering</span></div>
+    </div>
+  </div>
+  <div class="flex justify-center">
+    <a href="services.html" class="flex items-center gap-2 bg-[#6D28D9] hover:bg-[#5B21B6] text-white rounded-full px-8 py-2.5 font-medium transition-colors">
+      Explore All Services
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS BAND -->
+<div class="relative h-[480px] overflow-hidden bg-[#47164e] flex items-center justify-center">
+  <div class="absolute inset-0 flex items-center z-0" style="opacity:.35">
+    <div style="display:flex;gap:16px;width:max-content;animation:scrollTrack 28s linear infinite">
+      <img src="events-page/wedding-1.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="events-page/wedding-2.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="events-page/wedding-3.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="events-page/wedding-4.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="events-page/wedding-5.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="hero/hero1.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="hero/hero2.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="hero/hero3.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="events-page/wedding-1.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="events-page/wedding-2.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="events-page/wedding-3.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="events-page/wedding-4.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="events-page/wedding-5.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="hero/hero1.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+      <img src="hero/hero2.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+      <img src="hero/hero3.png" alt="" style="height:288px;width:192px;object-fit:cover;border-radius:12px;flex-shrink:0;margin-top:2rem"/>
+    </div>
+  </div>
+  <div class="relative z-10 text-center bg-white/10 backdrop-blur-lg border-2 border-[#B338C5] rounded-2xl px-10 md:px-16 py-12 max-w-lg mx-4">
+    <h2 class="font-antic text-3xl text-white tracking-wide mb-4">Explore Event Highlights</h2>
+    <p class="text-white/80 text-sm mb-8 leading-relaxed">Discover how we transform ordinary moments into extraordinary memories — crafted with passion, precision, and creativity.</p>
+    <a href="gallery.html" class="inline-flex items-center gap-2 bg-white text-[#1D1F7C] font-semibold rounded-full px-8 py-2.5 hover:bg-purple-50 transition-colors">
+      View Gallery
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- WHY MEMORICA -->
+<section class="px-4 py-20 md:px-6 max-w-7xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4">Why Work With Memorica?</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto">Passion, expertise, and dedication — here is what sets us apart from the rest.</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-12 items-center">
+    <div class="relative aspect-[4/3] rounded-3xl overflow-hidden fade-left">
+      <img src="whywork.png" alt="Why Memorica" class="w-full h-full object-cover"/>
+      <div class="absolute bottom-6 left-6 bg-white rounded-2xl shadow-xl px-5 py-3 flex items-center gap-3">
+        <div class="w-10 h-10 bg-[#ede5fa] rounded-full flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div><div class="text-xs text-gray-500">Trusted by</div><div class="font-bold text-[#1D1F7C]">100+ Clients</div></div>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-6 fade-right">
+      <div class="group p-5 rounded-2xl hover:bg-[#F9F7FF] transition-colors cursor-default">
+        <div class="bg-[#F9F7FF] group-hover:bg-[#6D28D9] w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-[#6D28D9] group-hover:text-white transition-colors"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-[#1E1B4B] mb-2">End-to-End Management</h3>
+        <p class="text-gray-500 text-sm">From planning to post-event, we handle every detail so you can simply enjoy the celebration.</p>
+      </div>
+      <div class="group p-5 rounded-2xl hover:bg-[#F9F7FF] transition-colors cursor-default">
+        <div class="bg-[#F9F7FF] group-hover:bg-[#6D28D9] w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-[#6D28D9] group-hover:text-white transition-colors"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-[#1E1B4B] mb-2">Expert Team</h3>
+        <p class="text-gray-500 text-sm">Our experienced professionals bring creativity and precision to every project they undertake.</p>
+      </div>
+      <div class="group p-5 rounded-2xl hover:bg-[#F9F7FF] transition-colors cursor-default">
+        <div class="bg-[#F9F7FF] group-hover:bg-[#6D28D9] w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-[#6D28D9] group-hover:text-white transition-colors"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-[#1E1B4B] mb-2">Always On Time</h3>
+        <p class="text-gray-500 text-sm">We respect your timeline and deliver flawless execution without any delays or surprises.</p>
+      </div>
+      <div class="group p-5 rounded-2xl hover:bg-[#F9F7FF] transition-colors cursor-default">
+        <div class="bg-[#F9F7FF] group-hover:bg-[#6D28D9] w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-[#6D28D9] group-hover:text-white transition-colors"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-[#1E1B4B] mb-2">Tailored to You</h3>
+        <p class="text-gray-500 text-sm">Every event is uniquely crafted to reflect your personal vision, style, and personality.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="px-4 py-20 md:px-6 max-w-7xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4 max-w-3xl mx-auto leading-tight">Client Experiences that Inspire Us to Keep Creating Excellence</h2>
+  </div>
+  <div class="relative">
+    <div class="absolute inset-0 scale-[1.02] -rotate-2 bg-white rounded-3xl border opacity-50 pointer-events-none"></div>
+    <div class="absolute inset-0 scale-[1.01] rotate-1 bg-white rounded-3xl border opacity-75 pointer-events-none"></div>
+    <div class="relative bg-white rounded-3xl border shadow-sm p-8 md:p-12">
+      <div class="testimonial-slide active">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-[4/3] rounded-2xl overflow-hidden"><img src="clients/client1.png" alt="Client" class="w-full h-full object-cover"/></div>
+          <div class="space-y-5">
+            <div><h3 class="text-xl font-semibold">Fahim Ahmed</h3><p class="text-gray-500 text-sm">Founder, Morphex</p></div>
+            <blockquote class="text-lg text-gray-700 italic">"Memorica turned our wedding into a fairy tale. Every detail was perfect — the decor, timing, everything. We couldn't have asked for more."</blockquote>
+            <div class="flex gap-2"><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Wedding</span><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Reception</span></div>
+            <div class="flex gap-1">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-slide">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-[4/3] rounded-2xl overflow-hidden"><img src="clients/client2.png" alt="Client" class="w-full h-full object-cover"/></div>
+          <div class="space-y-5">
+            <div><h3 class="text-xl font-semibold">Sara Khan</h3><p class="text-gray-500 text-sm">CEO, BrightPath Corp</p></div>
+            <blockquote class="text-lg text-gray-700 italic">"Our annual corporate conference was a massive success. Memorica's professionalism and attention to detail exceeded all our expectations."</blockquote>
+            <div class="flex gap-2"><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Corporate</span><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Conference</span></div>
+            <div class="flex gap-1" style="color:#FBBF24">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-slide">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-[4/3] rounded-2xl overflow-hidden"><img src="clients/client3.png" alt="Client" class="w-full h-full object-cover"/></div>
+          <div class="space-y-5">
+            <div><h3 class="text-xl font-semibold">Rajiv Sharma</h3><p class="text-gray-500 text-sm">Director, Summit Group</p></div>
+            <blockquote class="text-lg text-gray-700 italic">"The birthday celebration they arranged for my daughter was absolutely magical. The team went above and beyond to make it truly special."</blockquote>
+            <div class="flex gap-2"><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Private Event</span><span class="text-xs bg-[#F9F7FF] text-[#6D28D9] px-3 py-1 rounded-full">Birthday</span></div>
+            <div class="flex gap-1" style="color:#FBBF24">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          </div>
+        </div>
+      </div>
+      <button onclick="changeTestimonial(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-[#6D28D9] hover:bg-[#5B21B6] rounded-full flex items-center justify-center text-white shadow-lg transition-colors z-10">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button onclick="changeTestimonial(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-[#6D28D9] hover:bg-[#5B21B6] rounded-full flex items-center justify-center text-white shadow-lg transition-colors z-10">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="flex justify-center gap-2 mt-5">
+      <button onclick="goToTestimonial(0)" class="t-dot h-2 rounded-full bg-[#6D28D9] transition-all" style="width:24px"></button>
+      <button onclick="goToTestimonial(1)" class="t-dot h-2 w-2 rounded-full bg-gray-300 transition-all"></button>
+      <button onclick="goToTestimonial(2)" class="t-dot h-2 w-2 rounded-full bg-gray-300 transition-all"></button>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="px-4 py-20 md:px-6 max-w-7xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4 leading-tight">Explore Memorica Journey of<br/>Creating Unforgettable Moments</h2>
+    <div class="flex items-center justify-center gap-2 mt-6">
+      <div class="w-2 h-2 rounded-full bg-[#6D28D9]"></div>
+      <div class="w-10 h-px bg-[#6D28D9]"></div>
+      <div class="flex flex-col items-center"><div class="w-3 h-3 rounded-full bg-[#6D28D9]"></div><span class="text-xs font-medium mt-1">2021</span></div>
+      <div class="w-10 h-px bg-[#6D28D9]"></div>
+      <div class="flex flex-col items-center"><div class="w-4 h-4 rounded-full bg-[#6D28D9]"></div><span class="text-xs font-medium mt-1">2023</span></div>
+      <div class="w-10 h-px bg-[#6D28D9]"></div>
+      <div class="flex flex-col items-center"><div class="w-3 h-3 rounded-full bg-[#6D28D9]"></div><span class="text-xs font-medium mt-1">2025</span></div>
+      <div class="w-10 h-px bg-[#6D28D9]"></div>
+      <div class="w-2 h-2 rounded-full bg-[#6D28D9]"></div>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4 mb-10 fade-up">
+    <div class="rounded-3xl overflow-hidden md:row-span-2"><img src="journey/journey1.png" alt="" class="w-full h-full object-cover" style="min-height:300px"/></div>
+    <div class="rounded-3xl overflow-hidden"><img src="journey/journey2.png" alt="" class="w-full h-64 object-cover"/></div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="rounded-3xl overflow-hidden"><img src="journey/journey3.png" alt="" class="w-full h-40 object-cover"/></div>
+      <div class="rounded-3xl overflow-hidden"><img src="journey/journey4.png" alt="" class="w-full h-40 object-cover"/></div>
+    </div>
+  </div>
+  <div class="flex justify-center">
+    <a href="journey.html" class="flex items-center gap-2 bg-[#6D28D9] hover:bg-[#5B21B6] text-white rounded-full px-8 py-2.5 font-medium transition-colors">
+      Explore Our Journey
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="px-4 py-20 md:px-6 max-w-5xl mx-auto">
+  <div class="text-center mb-14 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-5xl text-[#1D1F7C] mb-4 leading-tight">Everything You Need to Know<br/>About Memorica</h2>
+  </div>
+  <div class="space-y-4 fade-up">
+    <div class="faq-item border rounded-xl px-6 py-1 hover:border-purple-300 transition-all">
+      <button class="w-full flex items-center justify-between py-4 text-left" onclick="toggleFaq(this)">
+        <div class="flex items-center gap-5"><span class="text-sm text-gray-400 font-medium">01</span><span class="font-medium text-[#1E1B4B]">Why Memorica is Different from Other Event Management Agencies?</span></div>
+        <span class="faq-icon text-[#6D28D9] text-2xl font-light ml-4">+</span>
+      </button>
+      <div class="faq-content"><p class="text-gray-500 text-sm pb-5 pl-10 leading-relaxed">Unlike traditional agencies, Memorica offers a completely personalized experience. We treat every event as our own, combining cutting-edge creativity with meticulous planning. Our team ensures every detail is perfect — from first consultation to final farewell.</p></div>
+    </div>
+    <div class="faq-item border rounded-xl px-6 py-1 hover:border-purple-300 transition-all">
+      <button class="w-full flex items-center justify-between py-4 text-left" onclick="toggleFaq(this)">
+        <div class="flex items-center gap-5"><span class="text-sm text-gray-400 font-medium">02</span><span class="font-medium text-[#1E1B4B]">What Types of Events Does Memorica Specialize In?</span></div>
+        <span class="faq-icon text-[#6D28D9] text-2xl font-light ml-4">+</span>
+      </button>
+      <div class="faq-content"><p class="text-gray-500 text-sm pb-5 pl-10 leading-relaxed">We specialize in weddings, corporate conferences, festive celebrations, academic events, charity galas, government ceremonies, private parties, and virtual events. No event is too big or too small for our team.</p></div>
+    </div>
+    <div class="faq-item border rounded-xl px-6 py-1 hover:border-purple-300 transition-all">
+      <button class="w-full flex items-center justify-between py-4 text-left" onclick="toggleFaq(this)">
+        <div class="flex items-center gap-5"><span class="text-sm text-gray-400 font-medium">03</span><span class="font-medium text-[#1E1B4B]">How Far in Advance Should I Book Memorica?</span></div>
+        <span class="faq-icon text-[#6D28D9] text-2xl font-light ml-4">+</span>
+      </button>
+      <div class="faq-content"><p class="text-gray-500 text-sm pb-5 pl-10 leading-relaxed">We recommend booking 3–6 months in advance for large events like weddings and conferences. However, we also handle last-minute requests for smaller events. The earlier you book, the more time we have to craft a truly extraordinary experience.</p></div>
+    </div>
+    <div class="faq-item border rounded-xl px-6 py-1 hover:border-purple-300 transition-all">
+      <button class="w-full flex items-center justify-between py-4 text-left" onclick="toggleFaq(this)">
+        <div class="flex items-center gap-5"><span class="text-sm text-gray-400 font-medium">04</span><span class="font-medium text-[#1E1B4B]">Can Memorica Work Within My Budget?</span></div>
+        <span class="faq-icon text-[#6D28D9] text-2xl font-light ml-4">+</span>
+      </button>
+      <div class="faq-content"><p class="text-gray-500 text-sm pb-5 pl-10 leading-relaxed">Absolutely! We believe every dream event deserves to come true, regardless of budget. Our team works transparently to create the most impactful experience within your financial parameters, with flexible packages tailored to your needs.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="bg-brand-grad py-16 px-4 text-center">
+  <h2 class="font-antic text-3xl md:text-5xl text-white mb-4 fade-up">Ready to Create Your Perfect Event?</h2>
+  <p class="text-white/80 max-w-xl mx-auto mb-8 fade-up">Let's discuss your vision and turn it into an unforgettable reality.</p>
+  <a href="contact.html" class="inline-block bg-white text-[#6D28D9] font-semibold px-8 py-3 rounded-xl hover:bg-purple-50 transition-all shadow-lg hover:scale-105 fade-up">Get Started Today</a>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-[#f1ecfb] py-14 px-4 relative overflow-hidden">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-1">
+        <img src="logo.svg" alt="Memorica" class="h-10 mb-4"/>
+        <p class="text-[#1D1F7C] text-xl font-antic mb-5 leading-snug">Together, let's make your next event a cherished memory.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-[#a948cc] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#8130b6] transition-colors">
+          Get Started
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5H19V11"/><path d="M19 5L5 19"/></svg>
+        </a>
+      </div>
+      <div>
+        <h3 class="text-[#ad42c9] font-semibold mb-3">Important</h3>
+        <div class="flex flex-col gap-2">
+          <a href="index.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Home</a>
+          <a href="events.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Events</a>
+          <a href="services.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Services</a>
+          <a href="gallery.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Gallery</a>
+          <a href="journey.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Our Journey</a>
+          <a href="about.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">About Us</a>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-[#ad42c9] font-semibold mb-3">Legal</h3>
+        <div class="flex flex-col gap-2">
+          <a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Privacy Policy</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Terms &amp; Conditions</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Cookie Policy</a>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-[#ad42c9] font-semibold mb-3">Contact</h3>
+        <div class="flex flex-col gap-3">
+          <a href="mailto:memorica.event@gmail.com" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            memorica.event@gmail.com
+          </a>
+          <a href="tel:+8801234567834" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            +880 123 456 7834
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col-reverse md:flex-row items-center justify-between pt-6 border-t border-purple-200 gap-4">
+      <p class="text-sm text-gray-500">Copyright &copy; 2024 Memorica &mdash; All Rights Reserved</p>
+      <div class="flex gap-3">
+        <a href="https://www.facebook.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="https://twitter.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <img src="feather.svg" alt="" class="hidden md:block absolute right-8 bottom-8 w-24 opacity-20 pointer-events-none"/>
+</footer>
+
+<script>
+// Mobile menu
+document.getElementById("menu-btn").addEventListener("click",()=>document.getElementById("mobile-menu").classList.toggle("open"));
+
+// Hero slideshow
+const slides=document.querySelectorAll(".hero-slide"),dots=document.querySelectorAll(".hero-dot");
+let heroIdx=0;
+function goHero(n){slides[heroIdx].style.opacity="0";dots[heroIdx].style.opacity=".4";heroIdx=(n+slides.length)%slides.length;slides[heroIdx].style.opacity="1";dots[heroIdx].style.opacity="1";}
+dots.forEach(d=>d.addEventListener("click",()=>goHero(+d.dataset.idx)));
+setInterval(()=>goHero(heroIdx+1),4500);
+
+// Events expand
+function toggleEvents(){const m=document.getElementById("events-more"),ic=document.getElementById("see-more-icon"),tx=document.getElementById("see-more-text");const o=m.classList.toggle("open");ic.style.transform=o?"rotate(180deg)":"";tx.textContent=o?"Show Less":"See More Events";}
+
+// Testimonials
+let tIdx=0;const tSlides=document.querySelectorAll(".testimonial-slide"),tDots=document.querySelectorAll(".t-dot");
+function goToTestimonial(n){tSlides[tIdx].classList.remove("active");tDots[tIdx].style.background="#D1D5DB";tDots[tIdx].style.width="8px";tIdx=(n+tSlides.length)%tSlides.length;tSlides[tIdx].classList.add("active");tDots[tIdx].style.background="#6D28D9";tDots[tIdx].style.width="24px";}
+function changeTestimonial(d){goToTestimonial(tIdx+d);}
+setInterval(()=>changeTestimonial(1),6000);
+
+// FAQ
+function toggleFaq(btn){const item=btn.closest(".faq-item"),content=item.querySelector(".faq-content");const o=item.classList.toggle("open");content.classList.toggle("open",o);}
+
+// Scroll animations
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.1});
+document.querySelectorAll(".fade-up,.fade-left,.fade-right,.card-anim").forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

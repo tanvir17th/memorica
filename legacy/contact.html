@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Contact Us | Memorica</title>
+  <link rel="icon" href="icon.png" type="image/png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:"Plus Jakarta Sans",sans-serif}
+    .font-antic{font-family:"Playfair Display",serif}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .fade-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-left.visible{opacity:1;transform:translateX(0)}
+    .fade-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-right.visible{opacity:1;transform:translateX(0)}
+    #mobile-menu{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    #mobile-menu.open{max-height:400px}
+    .divider{width:60px;height:3px;background:linear-gradient(90deg,#ad42c9,#6D28D9);border-radius:2px;margin:0 auto 1.5rem}
+    .nav-link::after{content:"";display:block;height:2px;background:#ad42c9;width:0;transition:width .3s;margin:0 auto}
+    .nav-link:hover::after,.nav-link.active::after{width:2rem}
+    .form-input{width:100%;border:none;background:white;border-radius:.5rem;padding:.625rem .875rem;font-size:.875rem;outline:none;transition:box-shadow .2s ease;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+    .form-input:focus{box-shadow:0 0 0 2px #6D28D9}
+    .form-input::placeholder{color:#9ca3af}
+    select.form-input{cursor:pointer}
+    .form-label{display:block;font-size:.875rem;font-weight:500;color:#374151;margin-bottom:.375rem}
+    .submit-btn{width:100%;background:linear-gradient(to right,#ec4899,#8b5cf6,#7c3aed);color:white;padding:.75rem 1.5rem;border-radius:.5rem;font-weight:600;font-size:.875rem;border:none;cursor:pointer;transition:all .3s ease}
+    .submit-btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 20px rgba(109,40,217,.3)}
+    .success-msg{display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:.75rem;padding:1rem;text-align:center;color:#166534;font-weight:500}
+    .success-msg.show{display:block;animation:fadeUp .4s ease forwards}
+    .check-item{display:flex;align-items:center;gap:.75rem}
+    .check-circle{width:1.5rem;height:1.5rem;background:linear-gradient(135deg,#a855f7,#6d28d9);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    /* Info badge */
+    .info-badge{background:#f3e8ff;border-radius:.75rem;padding:1rem 1.25rem;display:inline-block}
+  </style>
+</head>
+<body class="antialiased bg-white">
+
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+  <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+    <a href="index.html"><img src="logo.svg" alt="Memorica" class="h-10 w-auto"/></a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="index.html" class="nav-link text-sm font-medium text-gray-600">Home</a>
+      <a href="events.html" class="nav-link text-sm font-medium text-gray-600">Events</a>
+      <a href="services.html" class="nav-link text-sm font-medium text-gray-600">Services</a>
+      <a href="gallery.html" class="nav-link text-sm font-medium text-gray-600">Gallery</a>
+      <a href="journey.html" class="nav-link text-sm font-medium text-gray-600">Our Journey</a>
+      <a href="about.html" class="nav-link text-sm font-medium text-gray-600">About Us</a>
+    </div>
+    <a href="contact.html" class="hidden md:block bg-[#a948cc] hover:bg-[#8130b6] text-white text-sm font-medium py-2 px-5 rounded-lg transition-colors">Get Started</a>
+    <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden bg-white border-t">
+    <div class="flex flex-col px-4 py-2 gap-1">
+      <a href="index.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Home</a>
+      <a href="events.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Events</a>
+      <a href="services.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Services</a>
+      <a href="gallery.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Gallery</a>
+      <a href="journey.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Our Journey</a>
+      <a href="about.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">About Us</a>
+      <a href="contact.html" class="mt-2 py-2 px-3 bg-[#a948cc] text-white font-medium rounded-lg text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="min-h-screen bg-white px-4 py-16 md:py-20">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-14 fade-up">
+      <div class="divider"></div>
+      <h1 class="font-antic text-4xl md:text-5xl text-[#1D1F7C] mb-4">Start Your Journey With Us</h1>
+      <p class="text-gray-500 max-w-xl mx-auto">Let's discuss your vision, goals, and how our expertise can help you create something extraordinary.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-start">
+
+      <!-- LEFT SIDE -->
+      <div class="space-y-8 fade-left">
+        <!-- Checkpoints -->
+        <div class="space-y-4">
+          <div class="check-item">
+            <div class="check-circle"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <span class="text-gray-600">Response within 24 hours</span>
+          </div>
+          <div class="check-item">
+            <div class="check-circle"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <span class="text-gray-600">Personalized solutions for your unique event</span>
+          </div>
+          <div class="check-item">
+            <div class="check-circle"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <span class="text-gray-600">A dedicated expert assigned to your event</span>
+          </div>
+          <div class="check-item">
+            <div class="check-circle"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <span class="text-gray-600">Free initial consultation — no strings attached</span>
+          </div>
+        </div>
+
+        <!-- Contact info -->
+        <div class="info-badge">
+          <p class="text-[#8159C9] text-xs font-semibold mb-2 tracking-wider uppercase">Direct Contact</p>
+          <div class="flex items-center gap-2 text-[#64399A] mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <a href="mailto:memorica.events@gmail.com" class="text-sm hover:underline">memorica.events@gmail.com</a>
+          </div>
+          <div class="flex items-center gap-2 text-[#64399A]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <a href="tel:+8801234567834" class="text-sm hover:underline">+880 123 456 7834</a>
+          </div>
+        </div>
+
+        <!-- Social -->
+        <div>
+          <p class="text-sm font-medium text-gray-700 mb-3">Follow Us</p>
+          <div class="flex gap-3">
+            <a href="https://www.facebook.com/" target="_blank" class="w-10 h-10 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/" target="_blank" class="w-10 h-10 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/" target="_blank" class="w-10 h-10 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://twitter.com/" target="_blank" class="w-10 h-10 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Why choose us mini-cards -->
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="bg-[#F9F7FF] rounded-xl p-4 text-center">
+            <div class="text-3xl font-bold font-antic text-[#6D28D9]">500+</div>
+            <div class="text-xs text-gray-500 mt-1">Events Managed</div>
+          </div>
+          <div class="bg-[#F9F7FF] rounded-xl p-4 text-center">
+            <div class="text-3xl font-bold font-antic text-[#6D28D9]">100%</div>
+            <div class="text-xs text-gray-500 mt-1">Client Satisfaction</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE — FORM -->
+      <div class="fade-right">
+        <div class="bg-[#F1ECFB] rounded-2xl p-7 shadow-lg">
+          <h2 class="text-xl font-semibold text-[#1D1F7C] mb-6">Book a Consultation</h2>
+
+          <!-- Success message -->
+          <div class="success-msg mb-5" id="success-msg">
+            <svg class="w-6 h-6 mx-auto mb-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Thank you! We've received your message and will be in touch within 24 hours.
+          </div>
+
+          <form id="contact-form" class="space-y-5" onsubmit="submitForm(event)">
+            <div>
+              <label class="form-label" for="name">Your Name *</label>
+              <input class="form-input" id="name" type="text" placeholder="e.g. John Smith" required/>
+            </div>
+            <div>
+              <label class="form-label" for="email">Email Address *</label>
+              <input class="form-input" id="email" type="email" placeholder="your@email.com" required/>
+            </div>
+            <div>
+              <label class="form-label" for="phone">Phone Number</label>
+              <input class="form-input" id="phone" type="tel" placeholder="+880 XXX XXX XXXX"/>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Event Type *</label>
+                <select class="form-input" id="event-type" required>
+                  <option value="">Select type</option>
+                  <option>Wedding</option>
+                  <option>Corporate Event</option>
+                  <option>Festive Celebration</option>
+                  <option>Academic Event</option>
+                  <option>Charity Event</option>
+                  <option>Government Event</option>
+                  <option>Private Event</option>
+                  <option>Virtual Event</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Meeting Preference</label>
+                <select class="form-input" id="meeting-type">
+                  <option value="">Select time</option>
+                  <option>Morning (9am–12pm)</option>
+                  <option>Afternoon (12pm–4pm)</option>
+                  <option>Evening (4pm–7pm)</option>
+                  <option>Flexible</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="form-label" for="guests">Number of Guests (estimated)</label>
+              <input class="form-input" id="guests" type="number" placeholder="e.g. 150" min="1"/>
+            </div>
+            <div>
+              <label class="form-label" for="date">Preferred Event Date</label>
+              <input class="form-input" id="date" type="date"/>
+            </div>
+            <div>
+              <label class="form-label" for="website">Company / Website (optional)</label>
+              <input class="form-input" id="website" type="url" placeholder="https://your-website.com"/>
+            </div>
+            <div>
+              <label class="form-label" for="description">Event Description *</label>
+              <textarea class="form-input" id="description" rows="4" placeholder="Tell us about your event vision, special requirements, or any questions you have..." required style="resize:vertical;min-height:100px"></textarea>
+            </div>
+            <div class="flex items-start gap-2">
+              <input type="checkbox" id="agree" required class="mt-1 accent-[#6D28D9]"/>
+              <label for="agree" class="text-xs text-gray-500">By submitting, you agree to our <a href="#" class="text-[#6D28D9] hover:underline">Terms &amp; Privacy Policy</a>.</label>
+            </div>
+            <button type="submit" class="submit-btn">
+              Send My Request &nbsp;&#8594;
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="bg-[#f1ecfb] py-14 px-4 relative overflow-hidden">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-1"><img src="logo.svg" alt="Memorica" class="h-10 mb-4"/><p class="text-[#1D1F7C] text-xl font-antic mb-5 leading-snug">Together, let's make your next event a cherished memory.</p><a href="contact.html" class="inline-flex items-center gap-2 bg-[#a948cc] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#8130b6] transition-colors">Get Started <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5H19V11"/><path d="M19 5L5 19"/></svg></a></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Important</h3><div class="flex flex-col gap-2"><a href="index.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Home</a><a href="events.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Events</a><a href="services.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Services</a><a href="gallery.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Gallery</a><a href="journey.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">Our Journey</a><a href="about.html" class="text-sm text-gray-600 hover:text-[#ad42c9]">About Us</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Legal</h3><div class="flex flex-col gap-2"><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Privacy Policy</a><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Terms &amp; Conditions</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Contact</h3><a href="mailto:memorica.event@gmail.com" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>memorica.event@gmail.com</a></div>
+    </div>
+    <div class="flex flex-col-reverse md:flex-row items-center justify-between pt-6 border-t border-purple-200 gap-4">
+      <p class="text-sm text-gray-500">Copyright &copy; 2024 Memorica &mdash; All Rights Reserved</p>
+      <div class="flex gap-3">
+        <a href="https://www.facebook.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <img src="feather.svg" alt="" class="hidden md:block absolute right-8 bottom-8 w-24 opacity-20 pointer-events-none"/>
+</footer>
+
+<script>
+document.getElementById("menu-btn").addEventListener("click",()=>document.getElementById("mobile-menu").classList.toggle("open"));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.1});
+document.querySelectorAll(".fade-up,.fade-left,.fade-right").forEach(el=>obs.observe(el));
+
+function submitForm(e){
+  e.preventDefault();
+  const btn=e.target.querySelector(".submit-btn");
+  btn.textContent="Sending...";btn.disabled=true;
+  setTimeout(()=>{
+    document.getElementById("contact-form").reset();
+    btn.textContent="Send My Request →";btn.disabled=false;
+    const msg=document.getElementById("success-msg");
+    msg.classList.add("show");
+    setTimeout(()=>msg.classList.remove("show"),6000);
+  },1200);
+}
+</script>
+</body>
+</html>

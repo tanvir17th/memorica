@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Events | Memorica</title>
+  <link rel="icon" href="icon.png" type="image/png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:"Plus Jakarta Sans",sans-serif}
+    .font-antic{font-family:"Playfair Display",serif}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes scrollTrack{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .fade-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-left.visible{opacity:1;transform:translateX(0)}
+    .fade-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-right.visible{opacity:1;transform:translateX(0)}
+    .card-anim{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .card-anim.visible{opacity:1;transform:translateY(0)}
+    #mobile-menu{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    #mobile-menu.open{max-height:400px}
+    .divider{width:60px;height:3px;background:linear-gradient(90deg,#ad42c9,#6D28D9);border-radius:2px;margin:0 auto 1.5rem}
+    .nav-link{position:relative;padding-bottom:4px}
+    .nav-link::after{content:"";display:block;height:2px;background:#ad42c9;width:0;transition:width .3s;margin:0 auto}
+    .nav-link:hover::after,.nav-link.active::after{width:2rem}
+    .page-hero{position:relative;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+    .page-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#1D1F7C,#47164e,#6D28D9)}
+    .event-nav-item{transition:all .25s ease;border:1px solid #e5e7eb}
+    .event-nav-item:hover{border-color:#6D28D9;background:#F9F7FF;transform:translateX(4px)}
+    .gallery-scroll{display:flex;gap:1rem;animation:scrollTrack 30s linear infinite;width:max-content}
+    .gallery-scroll:hover{animation-play-state:paused}
+  </style>
+</head>
+<body class="antialiased bg-white">
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+  <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+    <a href="index.html"><img src="logo.svg" alt="Memorica" class="h-10 w-auto"/></a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="index.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Home</a>
+      <a href="events.html" class="nav-link active text-sm font-medium text-[#ad42c9]">Events</a>
+      <a href="services.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Services</a>
+      <a href="gallery.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Gallery</a>
+      <a href="journey.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Our Journey</a>
+      <a href="about.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">About Us</a>
+    </div>
+    <a href="contact.html" class="hidden md:block bg-[#a948cc] hover:bg-[#8130b6] text-white text-sm font-medium py-2 px-5 rounded-lg transition-colors">Get Started</a>
+    <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden bg-white border-t">
+    <div class="flex flex-col px-4 py-2 gap-1">
+      <a href="index.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Home</a>
+      <a href="events.html" class="py-2 px-3 text-[#ad42c9] font-medium rounded-lg bg-purple-50">Events</a>
+      <a href="services.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Services</a>
+      <a href="gallery.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Gallery</a>
+      <a href="journey.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Our Journey</a>
+      <a href="about.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">About Us</a>
+      <a href="contact.html" class="mt-2 py-2 px-3 bg-[#a948cc] text-white font-medium rounded-lg text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="absolute inset-0" style="background:url('hero/hero2.png') center/cover;opacity:.15"></div>
+  <div class="relative z-10 text-center text-white px-4">
+    <h1 class="font-antic text-4xl md:text-6xl mb-3" style="animation:fadeUp .9s ease forwards">From Dreams to Reality</h1>
+    <p class="text-lg text-white/80" style="animation:fadeUp 1s .2s ease both">Events We Craft Just for You</p>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container mx-auto px-4 py-16 max-w-6xl">
+
+  <!-- Quick nav -->
+  <div class="text-center mb-12 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-4xl text-[#1D1F7C] mb-4">Browse Our Events</h2>
+    <p class="text-gray-500 max-w-xl mx-auto">Click any event category below to explore in detail</p>
+  </div>
+  <div class="grid md:grid-cols-2 gap-3 mb-20 fade-up">
+    <a href="#wedding" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">01</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Wedding</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#corporate" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">02</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Corporate Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#festive" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">03</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Festive</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#academic" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">04</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Academic Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#charity" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">05</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Charity Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#government" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">06</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Government Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#private" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">07</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Private Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+    <a href="#virtual" class="event-nav-item flex items-center justify-between p-4 rounded-xl cursor-pointer group">
+      <div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">08</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Virtual Events</span></div>
+      <span class="text-[#6D28D9] group-hover:translate-x-1 transition-transform inline-block">&#8594;</span>
+    </a>
+  </div>
+
+  <!-- WEDDING -->
+  <section id="wedding" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Wedding</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">We craft the perfect wedding — from intimate ceremonies to grand receptions — with every detail thoughtfully planned to reflect your unique love story. Our team handles logistics so you can enjoy every moment.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Engagement</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Mehendi / Haldi Night</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Honeymoon Planning</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Wedding Ceremony</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">05</span><span>Reception</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-96 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/wedding.png" alt="Wedding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6">
+        <h3 class="text-2xl font-antic text-white">Wedding</h3>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <span class="px-3 py-1 text-xs bg-white/20 text-white rounded-full backdrop-blur-sm">Engagement</span>
+          <span class="px-3 py-1 text-xs bg-white/20 text-white rounded-full backdrop-blur-sm">Mehendi</span>
+          <span class="px-3 py-1 text-xs bg-white/20 text-white rounded-full backdrop-blur-sm">Wedding Ceremony</span>
+          <span class="px-3 py-1 text-xs bg-white/20 text-white rounded-full backdrop-blur-sm">Reception</span>
+        </div>
+      </div>
+    </div>
+    <!-- Gallery scroll -->
+    <div class="mt-6 overflow-hidden rounded-2xl">
+      <div class="gallery-scroll py-2">
+        <img src="events-page/wedding-1.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-2.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-3.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-4.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-5.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-1.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-2.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-3.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-4.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-5.png" alt="" class="h-40 w-60 object-cover rounded-xl flex-shrink-0"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORPORATE -->
+  <section id="corporate" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Corporate Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Elevate your corporate gatherings with expert planning and flawless execution. We handle everything from venue selection to AV setup, ensuring your event leaves a lasting professional impression.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Conference &amp; Seminar</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Team Building</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Award Ceremony</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Product Launch</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">05</span><span>Executive Retreats</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/corporate.png" alt="Corporate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Corporate Events</h3></div>
+    </div>
+  </section>
+
+  <!-- FESTIVE -->
+  <section id="festive" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Festive Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Create memorable celebrations that bring joy and excitement. Our team specializes in crafting unique festive experiences that capture the spirit of every occasion and leave guests with lasting memories.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Stage Show</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Cultural Event</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Comedy Show</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Sports Event</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/festive.png" alt="Festive" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Festive Events</h3></div>
+    </div>
+  </section>
+
+  <!-- ACADEMIC -->
+  <section id="academic" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Academic Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">From graduation ceremonies to academic conferences, we help educational institutions celebrate milestones with dignity and style. Every event is managed with precision and professionalism.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Graduation Ceremony</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Convocation</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Science &amp; Cultural Fair</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Sports Meet</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/academic.png" alt="Academic" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Academic Events</h3></div>
+    </div>
+  </section>
+
+  <!-- CHARITY -->
+  <section id="charity" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Charity Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">We help nonprofits and organizations host impactful charity events that inspire giving and create lasting community connections. Every detail is handled with care and professionalism.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Fundraising Gala</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Charity Auction</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Donation Drive</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Awareness Campaign</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/charity.png" alt="Charity" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Charity Events</h3></div>
+    </div>
+  </section>
+
+  <!-- GOVERNMENT -->
+  <section id="government" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Government Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Professional management of government events, ensuring protocol, security, and logistics are handled with utmost precision. We bring dignity and excellence to every state occasion.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>State Ceremony</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Public Forum</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>National Day Celebration</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Policy Launch</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/government.png" alt="Government" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Government Events</h3></div>
+    </div>
+  </section>
+
+  <!-- PRIVATE -->
+  <section id="private" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Private Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Your personal milestones deserve unforgettable celebrations. We bring your vision to life with personalized touches that make every moment uniquely special and deeply memorable.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Birthday Party</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Anniversary</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Family Reunion</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Baby Shower</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/private.png" alt="Private" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Private Events</h3></div>
+    </div>
+  </section>
+
+  <!-- VIRTUAL -->
+  <section id="virtual" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Virtual Events</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Bridge the physical divide with seamless virtual event experiences. We handle all technical aspects to ensure your online event is as engaging and professional as an in-person gathering.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Events We Cover</h3>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">01</span><span>Webinar</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">02</span><span>Online Concert</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">03</span><span>Virtual Conference</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+          <div class="flex items-center justify-between p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-medium text-sm">04</span><span>Hybrid Event</span></div><span class="text-[#6D28D9]">&#8594;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="relative h-72 md:h-80 rounded-3xl overflow-hidden group card-anim">
+      <img src="events/virtual.png" alt="Virtual" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Virtual Events</h3></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-[#f1ecfb] py-14 px-4 relative overflow-hidden">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-1">
+        <img src="logo.svg" alt="Memorica" class="h-10 mb-4"/>
+        <p class="text-[#1D1F7C] text-xl font-antic mb-5 leading-snug">Together, let's make your next event a cherished memory.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-[#a948cc] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#8130b6] transition-colors">Get Started <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5H19V11"/><path d="M19 5L5 19"/></svg></a>
+      </div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Important</h3><div class="flex flex-col gap-2"><a href="index.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Home</a><a href="events.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Events</a><a href="services.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Services</a><a href="gallery.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Gallery</a><a href="journey.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Our Journey</a><a href="about.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">About Us</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Legal</h3><div class="flex flex-col gap-2"><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Privacy Policy</a><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Terms &amp; Conditions</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Contact</h3><div class="flex flex-col gap-3"><a href="mailto:memorica.event@gmail.com" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>memorica.event@gmail.com</a></div></div>
+    </div>
+    <div class="flex flex-col-reverse md:flex-row items-center justify-between pt-6 border-t border-purple-200 gap-4">
+      <p class="text-sm text-gray-500">Copyright &copy; 2024 Memorica &mdash; All Rights Reserved</p>
+      <div class="flex gap-3">
+        <a href="https://www.facebook.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <img src="feather.svg" alt="" class="hidden md:block absolute right-8 bottom-8 w-24 opacity-20 pointer-events-none"/>
+</footer>
+
+<script>
+document.getElementById("menu-btn").addEventListener("click",()=>document.getElementById("mobile-menu").classList.toggle("open"));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.1});
+document.querySelectorAll(".fade-up,.fade-left,.fade-right,.card-anim").forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

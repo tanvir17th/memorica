@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Services | Memorica</title>
+  <link rel="icon" href="icon.png" type="image/png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:"Plus Jakarta Sans",sans-serif}
+    .font-antic{font-family:"Playfair Display",serif}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes scrollTrack{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .fade-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-left.visible{opacity:1;transform:translateX(0)}
+    .fade-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-right.visible{opacity:1;transform:translateX(0)}
+    .card-anim{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .card-anim.visible{opacity:1;transform:translateY(0)}
+    #mobile-menu{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    #mobile-menu.open{max-height:400px}
+    .divider{width:60px;height:3px;background:linear-gradient(90deg,#ad42c9,#6D28D9);border-radius:2px;margin:0 auto 1.5rem}
+    .nav-link::after{content:"";display:block;height:2px;background:#ad42c9;width:0;transition:width .3s;margin:0 auto}
+    .nav-link:hover::after,.nav-link.active::after{width:2rem}
+    .page-hero{position:relative;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#1D1F7C,#47164e,#6D28D9)}
+    .service-nav-item{transition:all .25s ease;border:1px solid #e5e7eb}
+    .service-nav-item:hover{border-color:#6D28D9;background:#F9F7FF;transform:translateX(4px)}
+    .gallery-scroll{display:flex;gap:1rem;animation:scrollTrack 30s linear infinite;width:max-content}
+    .gallery-scroll:hover{animation-play-state:paused}
+    .service-img-card img{transition:transform .4s ease}
+    .service-img-card:hover img{transform:scale(1.06)}
+  </style>
+</head>
+<body class="antialiased bg-white">
+
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+  <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+    <a href="index.html"><img src="logo.svg" alt="Memorica" class="h-10 w-auto"/></a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="index.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Home</a>
+      <a href="events.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Events</a>
+      <a href="services.html" class="nav-link active text-sm font-medium text-[#ad42c9]">Services</a>
+      <a href="gallery.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Gallery</a>
+      <a href="journey.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">Our Journey</a>
+      <a href="about.html" class="nav-link text-sm font-medium text-gray-600 hover:text-gray-900">About Us</a>
+    </div>
+    <a href="contact.html" class="hidden md:block bg-[#a948cc] hover:bg-[#8130b6] text-white text-sm font-medium py-2 px-5 rounded-lg transition-colors">Get Started</a>
+    <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden bg-white border-t">
+    <div class="flex flex-col px-4 py-2 gap-1">
+      <a href="index.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Home</a>
+      <a href="events.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Events</a>
+      <a href="services.html" class="py-2 px-3 text-[#ad42c9] font-medium rounded-lg bg-purple-50">Services</a>
+      <a href="gallery.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Gallery</a>
+      <a href="journey.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">Our Journey</a>
+      <a href="about.html" class="py-2 px-3 text-gray-700 hover:bg-gray-50 rounded-lg">About Us</a>
+      <a href="contact.html" class="mt-2 py-2 px-3 bg-[#a948cc] text-white font-medium rounded-lg text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="absolute inset-0" style="background:url('services/service1.png') center/cover;opacity:.18"></div>
+  <div class="relative z-10 text-center text-white px-4">
+    <h1 class="font-antic text-4xl md:text-6xl mb-3" style="animation:fadeUp .9s ease forwards">Our Journey: A Path to</h1>
+    <p class="text-xl text-white/80 font-antic" style="animation:fadeUp 1s .2s ease both">Unforgettable Celebrations</p>
+  </div>
+</div>
+
+<div class="container mx-auto px-4 py-16 max-w-6xl">
+
+  <!-- Header -->
+  <div class="text-center mb-12 fade-up">
+    <div class="divider"></div>
+    <h2 class="font-antic text-3xl md:text-4xl text-[#1D1F7C] mb-4">All Services We Offer</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto">From planning to post-event support — every service you need, all in one place.</p>
+  </div>
+
+  <!-- Service nav quick links -->
+  <div class="grid md:grid-cols-2 gap-3 mb-20 fade-up">
+    <a href="#planning" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">01</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Event Planning &amp; Strategy</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#design" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">02</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Design &amp; Decor</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#vendor" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">03</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Vendor Management</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#guest" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">04</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Guest &amp; Audience Management</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#entertainment" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">05</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Entertainment &amp; Activities</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#marketing" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">06</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Marketing &amp; Promotion</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#av" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">07</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Audio-Visual &amp; Technical Support</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#logistics" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">08</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Logistics &amp; Transportation</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#food" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">09</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Food &amp; Beverage Coordination</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+    <a href="#post" class="service-nav-item flex items-center justify-between p-4 rounded-xl group"><div class="flex items-center gap-4"><span class="text-[#6D28D9] font-semibold text-sm">10</span><span class="text-gray-800 group-hover:text-[#1D1F7C] font-medium">Post-Event Services</span></div><span class="text-[#6D28D9]">&#8594;</span></a>
+  </div>
+
+  <!-- PLANNING -->
+  <section id="planning" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Event Planning &amp; Strategy</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">A well-planned event is a successful event. Our strategic planning service ensures every aspect of your event is meticulously organized — from concept to execution — leaving nothing to chance.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">What We Offer</h3>
+        <div class="space-y-3">
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">01</span><span>Concept Development &amp; Theme Creation</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">02</span><span>Event Objectives &amp; Goals Setting</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">03</span><span>Budget Planning &amp; Management</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">04</span><span>Timeline Creation &amp; Scheduling</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">05</span><span>Venue Sourcing &amp; Booking</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="service-img-card relative h-64 rounded-3xl overflow-hidden card-anim">
+      <img src="services/service1.png" alt="Planning" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+      <div class="absolute bottom-6 left-6"><h3 class="text-2xl font-antic text-white">Event Planning &amp; Strategy</h3></div>
+    </div>
+    <div class="mt-6 overflow-hidden rounded-xl">
+      <div class="gallery-scroll py-2">
+        <img src="events-page/wedding-1.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-2.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-3.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-4.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-5.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-1.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-2.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-3.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-4.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+        <img src="events-page/wedding-5.png" alt="" class="h-36 w-52 object-cover rounded-xl flex-shrink-0"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN & DECOR -->
+  <section id="design" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Design &amp; Decor</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">Transform any venue into a breathtaking experience. Our creative design team crafts stunning visual environments that perfectly reflect your theme and leave guests in awe.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">What We Offer</h3>
+        <div class="space-y-3">
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">01</span><span>Event Design &amp; Theme Decor</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">02</span><span>Venue Layout &amp; Seating Arrangements</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">03</span><span>Floral Arrangements, Lighting &amp; Ambiance</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">04</span><span>Stage Setup &amp; Custom Displays</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">05</span><span>Branding Materials, Banners &amp; Signboards</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 card-anim">
+      <div class="service-img-card relative h-52 rounded-3xl overflow-hidden col-span-2"><img src="services/service2.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="service-img-card relative h-52 rounded-3xl overflow-hidden"><img src="services/service3.png" alt="" class="w-full h-full object-cover"/></div>
+    </div>
+  </section>
+
+  <!-- VENDOR MANAGEMENT -->
+  <section id="vendor" class="mb-20 scroll-mt-20">
+    <div class="grid md:grid-cols-2 gap-12 mb-8">
+      <div class="fade-left">
+        <h2 class="text-4xl font-antic text-[#1D1F7C] mb-6">Vendor Management</h2>
+        <h3 class="text-base font-semibold text-gray-700 mb-3">Benefit</h3>
+        <p class="text-gray-500 mb-6 leading-relaxed">We coordinate with the best vendors in the industry, ensuring seamless collaboration and top-quality service delivery. From caterers to photographers — we manage it all.</p>
+        <a href="contact.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white px-6 py-2.5 rounded-lg font-medium transition-all hover:scale-105">Book A Call <span style="display:inline-block;transform:rotate(-45deg)">&#8594;</span></a>
+      </div>
+      <div class="fade-right">
+        <h3 class="text-base font-semibold text-gray-700 mb-3">What We Offer</h3>
+        <div class="space-y-3">
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">01</span><span>Caterers, Decorators &amp; Photographers</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">02</span><span>AV &amp; Technical Setup Providers</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">03</span><span>Transportation &amp; Logistics Crew</span></div>
+          <div class="flex items-center p-4 rounded-lg border hover:border-[#6D28D9] hover:bg-[#F9F7FF] transition-all"><span class="text-[#6D28D9] font-medium text-sm mr-4">04</span><span>Rentals — Furniture, Tent, Linen, Vehicles</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 card-anim">
+      <div class="service-img-card relative h-52 rounded-3xl overflow-hidden"><img src="services/service4.png" alt="" class="w-full h-full object-cover"/></div>
+      <div class="service-img-card relative h-52 rounded-3xl overflow-hidden col-span-2"><img src="services/service5.png" alt="" class="w-full h-full object-cover"/></div>
+    </div>
+  </section>
+
+  <!-- REMAINING SERVICES (compact cards) -->
+  <div class="grid md:grid-cols-2 gap-6 mb-20">
+    <div id="guest" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Guest &amp; Audience Management</h3>
+      <p class="text-gray-500 text-sm mb-4">RSVP tracking, seating arrangements, crowd management, VIP hospitality, and on-site guest coordination for seamless experiences.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="entertainment" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim" style="transition-delay:.1s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Entertainment &amp; Activities</h3>
+      <p class="text-gray-500 text-sm mb-4">Live bands, DJs, performers, photo booths, interactive games, team-building activities, and custom entertainment packages.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="marketing" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim" style="transition-delay:.15s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Marketing &amp; Promotion</h3>
+      <p class="text-gray-500 text-sm mb-4">Social media campaigns, email marketing, press releases, event registration portals, and targeted digital promotion strategies.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="av" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim" style="transition-delay:.2s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Audio-Visual &amp; Technical Support</h3>
+      <p class="text-gray-500 text-sm mb-4">Professional sound systems, lighting rigs, LED screens, streaming setup, and on-site technical support throughout the event.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="logistics" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim" style="transition-delay:.25s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect width="13" height="8" x="9" y="11" rx="2"/><circle cx="11" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Logistics &amp; Transportation</h3>
+      <p class="text-gray-500 text-sm mb-4">Guest shuttles, cargo logistics, parking management, and complete transportation coordination for crew and attendees.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="food" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim" style="transition-delay:.3s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Food &amp; Beverage Coordination</h3>
+      <p class="text-gray-500 text-sm mb-4">Menu planning, catering selection, dietary accommodations, bar services, and beverage management for events of all sizes.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+    <div id="post" class="bg-gray-50 rounded-2xl p-6 hover:shadow-lg transition-shadow scroll-mt-20 card-anim md:col-span-2" style="transition-delay:.35s">
+      <div class="w-12 h-12 bg-[#ede5fa] rounded-xl flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="#6D28D9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h3 class="text-xl font-antic text-[#1D1F7C] mb-2">Post-Event Services</h3>
+      <p class="text-gray-500 text-sm mb-4">Venue teardown, guest thank-you communications, event analytics, photography delivery, and comprehensive post-event reports to measure success.</p>
+      <a href="contact.html" class="text-[#6D28D9] text-sm font-medium hover:underline">Book A Consultation &#8594;</a>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center py-16 bg-gradient-to-r from-[#1D1F7C] via-[#47164e] to-[#6D28D9] rounded-3xl px-8 fade-up">
+    <h2 class="font-antic text-3xl md:text-4xl text-white mb-4">Ready to Plan Your Perfect Event?</h2>
+    <p class="text-white/80 mb-8 max-w-xl mx-auto">Get in touch today and let our experts craft an unforgettable experience tailored just for you.</p>
+    <a href="contact.html" class="inline-block bg-white text-[#6D28D9] font-semibold px-8 py-3 rounded-xl hover:bg-purple-50 transition-all hover:scale-105 shadow-lg">Get Started Today</a>
+  </div>
+</div>
+
+<footer class="bg-[#f1ecfb] py-14 px-4 relative overflow-hidden mt-16">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-1"><img src="logo.svg" alt="Memorica" class="h-10 mb-4"/><p class="text-[#1D1F7C] text-xl font-antic mb-5 leading-snug">Together, let's make your next event a cherished memory.</p><a href="contact.html" class="inline-flex items-center gap-2 bg-[#a948cc] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#8130b6] transition-colors">Get Started <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5H19V11"/><path d="M19 5L5 19"/></svg></a></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Important</h3><div class="flex flex-col gap-2"><a href="index.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Home</a><a href="events.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Events</a><a href="services.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Services</a><a href="gallery.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Gallery</a><a href="journey.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">Our Journey</a><a href="about.html" class="text-sm text-gray-600 hover:text-[#ad42c9] transition-colors">About Us</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Legal</h3><div class="flex flex-col gap-2"><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Privacy Policy</a><a href="#" class="text-sm text-gray-600 hover:text-[#ad42c9]">Terms &amp; Conditions</a></div></div>
+      <div><h3 class="text-[#ad42c9] font-semibold mb-3">Contact</h3><a href="mailto:memorica.event@gmail.com" class="flex items-center gap-2 text-sm text-gray-600 hover:text-[#ad42c9]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>memorica.event@gmail.com</a></div>
+    </div>
+    <div class="flex flex-col-reverse md:flex-row items-center justify-between pt-6 border-t border-purple-200 gap-4">
+      <p class="text-sm text-gray-500">Copyright &copy; 2024 Memorica &mdash; All Rights Reserved</p>
+      <div class="flex gap-3">
+        <a href="https://www.facebook.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" class="w-9 h-9 rounded-full bg-[#ad42c9] text-white flex items-center justify-center hover:bg-[#8130b6] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <img src="feather.svg" alt="" class="hidden md:block absolute right-8 bottom-8 w-24 opacity-20 pointer-events-none"/>
+</footer>
+
+<script>
+document.getElementById("menu-btn").addEventListener("click",()=>document.getElementById("mobile-menu").classList.toggle("open"));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.1});
+document.querySelectorAll(".fade-up,.fade-left,.fade-right,.card-anim").forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

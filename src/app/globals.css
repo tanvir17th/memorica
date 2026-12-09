@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Shared legacy styles (fade-in animations, dividers, nav underline …) are
+   ported in Phase 2 alongside the components that use them. */

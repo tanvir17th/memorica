@@ -1,0 +1,56 @@
+# Memorica
+
+The web platform for an event-management company: public site, hidden admin portal,
+Neon PostgreSQL database and Cloudinary media.
+
+- Architecture and content decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Original static site (reference only, not served): [legacy/](legacy/)
+
+## Stack
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 3.4 · Drizzle ORM ·
+Neon PostgreSQL · Cloudinary · Vercel
+
+## Project layout
+```
+src/
+  app/            Next.js routes
+  config/site.ts  Business details: contact, socials, nav (edit here)
+  content/        Code-managed content: services, team, testimonials, milestones, FAQ, stats
+  db/             Drizzle schema, relations, client, seed data
+  lib/            env validation, password hashing, legacy asset map
+scripts/          migrate, upload assets, seed, create owner, local verification
+drizzle/          Generated SQL migrations (commit these)
+legacy/           The original HTML site
+```
+
+## First-time setup
+
+1. **Install:** run `npm install` (Node 22 or newer).
+2. **Create the services:**
+   - A Neon project. Copy both the pooled and the direct connection strings.
+   - A Cloudinary account. Copy the cloud name, API key and API secret.
+3. **Configure:** copy `.env.example` to `.env.local` and fill it in.
+4. **Database and content, in this order:**
+   ```bash
+   npm run db:migrate          # create tables
+   npm run assets:upload       # upload legacy images to Cloudinary (idempotent)
+   npm run db:seed             # categories, gallery, spotlight event, page SEO (idempotent)
+   npm run admin:create-owner  # owner login from OWNER_* vars; then remove OWNER_PASSWORD
+   ```
+5. **Run:** `npm run dev`
+
+## Changing the schema
+Edit `src/db/schema.ts`, then:
+```bash
+npm run db:generate -- --name short_description   # writes drizzle/NNNN_*.sql; review and commit it
+npm run db:migrate
+```
+
+## Checks
+```bash
+npm run typecheck
+npm run lint
+npm run build
+# Migrations, seed idempotency and constraints against a throwaway local Postgres database:
+VERIFY_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run db:verify-local
+```
