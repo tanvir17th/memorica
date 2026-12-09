@@ -308,11 +308,18 @@ export const inquiries = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     ipHash: varchar("ip_hash", { length: 64 }),
     userAgent: varchar("user_agent", { length: 512 }),
+    /** Why the spam checks flagged it (D-30); null for inquiries that passed. */
+    spamReason: varchar("spam_reason", { length: 100 }),
+    /** When the owner's notification email was accepted by Resend; null if not (yet) sent. */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    notifyError: varchar("notify_error", { length: 500 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index("inquiries_status_time_idx").on(t.status, t.createdAt),
+    index("inquiries_ip_time_idx").on(t.ipHash, t.createdAt),
+    index("inquiries_email_time_idx").on(t.email, t.createdAt),
     check("inquiries_guest_count_positive", sql`${t.guestCount} IS NULL OR ${t.guestCount} > 0`),
   ],
 );

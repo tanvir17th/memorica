@@ -12,7 +12,7 @@ const ITEMS: { href: string; label: string; soon?: string }[] = [
   { href: "/gallery", label: "Gallery" },
   { href: "/media", label: "Media" },
   { href: "/seo", label: "SEO" },
-  { href: "/inquiries", label: "Inquiries", soon: "Phase 5" },
+  { href: "/inquiries", label: "Inquiries" },
   { href: "/account", label: "Account" },
 ];
 

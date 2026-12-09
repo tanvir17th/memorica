@@ -66,6 +66,10 @@ Sign in at `/<ADMIN_PATH>`. The studio has these sections:
 - **Gallery:** add photos and videos (new items are drafts), set their order, filter
   and tile size, then publish.
 - **Categories:** edit the copy, cover and SEO for the eight category pages.
+- **Inquiries:** requests from the contact form. Reply by email, keep private notes and
+  move each one through New → Contacted → Closed. Suspected spam is kept under **Spam**
+  for 30 days, in case a real request was caught. **Delete permanently** removes
+  someone's data on request.
 - **Media:** every uploaded file and where it's used. You can delete a file only when
   nothing uses it. Deleting also removes it from Cloudinary. Use the **Unused** filter
   to tidy up.
@@ -73,6 +77,20 @@ Sign in at `/<ADMIN_PATH>`. The studio has these sections:
   and categories have their own SEO section.
 
 Published changes appear on the site immediately.
+
+## Inquiry emails
+New inquiries are always saved and shown in the studio. To be emailed about them as
+well, set up [Resend](https://resend.com):
+1. Create a free account, then create an API key with sending access.
+2. In `.env.local`, and later in Vercel's environment variables, set:
+   - `RESEND_API_KEY`;
+   - `INQUIRY_EMAIL_TO`: your Resend account's email address. Until you verify a
+     domain, Resend only delivers to that address.
+
+   Keep the default `INQUIRY_EMAIL_FROM` until a domain is verified.
+3. Restart the app. The inbox stops showing "Email notifications are not set up".
+
+Replying to a notification email answers the visitor directly.
 
 ## Changing the schema
 Edit `src/db/schema.ts`, then:

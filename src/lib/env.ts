@@ -68,3 +68,23 @@ export const ownerEnv = () =>
       OWNER_PASSWORD: z.string().min(12, "use at least 12 characters"),
     }),
   );
+
+/**
+ * Inquiry notifications (Phase 5, D-31). Optional: without RESEND_API_KEY inquiries are
+ * still saved and shown in the studio; the inbox says email is not set up.
+ * Until a domain is verified in Resend, the sender must be onboarding@resend.dev and
+ * Resend only delivers to the email address of the Resend account itself.
+ */
+export const inquiryEmailEnv = () =>
+  parse(
+    "inquiry email",
+    z.object({
+      RESEND_API_KEY: z
+        .string()
+        .startsWith("re_", "should start with re_")
+        .optional()
+        .or(z.literal("").transform(() => undefined)),
+      INQUIRY_EMAIL_TO: z.string().email().optional().or(z.literal("").transform(() => undefined)),
+      INQUIRY_EMAIL_FROM: z.string().min(3).default("Memorica Website <onboarding@resend.dev>"),
+    }),
+  );

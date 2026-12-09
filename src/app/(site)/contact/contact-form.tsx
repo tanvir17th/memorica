@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, useTransition, type FocusEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FocusEvent, type FormEvent } from "react";
 import {
   fieldErrorsOf,
   inquirySchema,
@@ -30,6 +30,18 @@ export function ContactForm({ categories, initialType = "" }: { categories: Cate
   const [errors, setErrors] = useState<InquiryFieldErrors>({});
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  // Spam signals (D-30): when the form appeared, and the page the visitor came from.
+  const shownAt = useRef(0);
+  const source = useRef<string | null>(null);
+  useEffect(() => {
+    shownAt.current = Date.now();
+    try {
+      const ref = document.referrer && new URL(document.referrer);
+      source.current = ref && ref.origin === location.origin && ref.pathname !== location.pathname ? ref.pathname : location.pathname + location.search;
+    } catch {
+      source.current = location.pathname;
+    }
+  }, []);
 
   const read = (form: HTMLFormElement): InquiryInput => {
     const fd = new FormData(form);
@@ -71,11 +83,17 @@ export function ContactForm({ categories, initialType = "" }: { categories: Cate
       return;
     }
     setErrors({});
+    const signals = {
+      honeypot: String(new FormData(form).get("fax_number") ?? ""),
+      elapsedMs: shownAt.current ? Date.now() - shownAt.current : 0,
+      source: source.current,
+    };
     startTransition(async () => {
-      const res = await submitInquiry(data);
+      const res = await submitInquiry(data, signals);
       if (res.ok) {
         form.reset();
         setEventType("");
+        shownAt.current = Date.now();
         setStatus({ ok: true, message: "Thank you! We've received your request and will be in touch within 24 hours." });
       } else {
         if (res.fieldErrors) setErrors(res.fieldErrors);
@@ -197,6 +215,11 @@ export function ContactForm({ categories, initialType = "" }: { categories: Cate
           </label>
         </div>
         {errorFor("consent")}
+      </div>
+      {/* Honeypot (D-30): hidden from people and assistive tech; form-filling bots complete it. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="fax_number">Fax number (leave empty)</label>
+        <input id="fax_number" name="fax_number" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
       <button type="submit" className="submit-btn" disabled={pending}>
         {pending ? "Sending…" : "Send My Request →"}

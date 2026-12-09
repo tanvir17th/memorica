@@ -218,7 +218,8 @@ to `events/corporate.png`, which is already there.
   plain form is in the static HTML; the version that reads the URL replaces it once
   the page loads.
 - **Submission:** until Phase 5 (database, spam protection, email), the server
-  action validates the input and replies that online booking is being connected.
+  action validated the input and replied that online booking was being connected.
+  Phase 5 replaced this (D-30 to D-32).
 
 ### D-21 ✅ Media delivery
 - **Images:** delivered through a custom `next/image` loader that builds Cloudinary
@@ -431,6 +432,64 @@ Built from the F-1 and F-2 designs the owner asked for on 2026-12-10.
   the Media page shows a "Retry Cloudinary cleanup" button. Such a failure can only
   leave an unused file in Cloudinary; it never breaks a page.
 - **No recycle bin:** confirmation plus the in-use check are enough for one owner.
+
+## Inquiries (Phase 5)
+
+### D-30 ✅ Spam protection without a third-party widget
+The form has no CAPTCHA or Turnstile, so visitors face no puzzle and the page loads
+nothing from Cloudflare. Instead:
+- **Honeypot:** a hidden "fax number" field. People and screen readers never see it,
+  but form-filling bots complete it.
+- **Fill time:** a form sent less than 3 seconds after it appeared is treated as
+  automated.
+- **Links:** a message with more than 3 links is treated as spam.
+- **Rate limits** (all requests counted, spam included):
+  - 5 per IP per 10 minutes;
+  - 20 per IP per day;
+  - 5 per email address per day.
+
+  Beyond the limit, the visitor is asked to email directly and nothing is stored.
+- **Duplicates:** the same message from the same email within 10 minutes (a double
+  click or a resubmitted page) doesn't create a second inquiry.
+- **Suspected spam is kept, not dropped.** It's saved with status `spam` and the reason
+  (`spam_reason`), and no email is sent. The visitor sees the normal thank-you, so bots
+  learn nothing. A real request caught by mistake can be moved back to the inbox. Spam
+  older than 30 days is deleted automatically after later submissions.
+- **Turnstile** can be added if spam gets through these checks. It needs a Cloudflare
+  account and adds a script to the contact page.
+
+### D-31 ✅ Email notifications (Resend)
+- **Saved first:** the inquiry is always saved first. The owner's notification is sent
+  through Resend's HTTP API, with no SDK, from `after()`, so the visitor doesn't wait for
+  it.
+- **Recorded outcome:** the result is stored on the inquiry (`notified_at` or
+  `notify_error`). A failed or skipped email shows as "Email not sent" in the inbox,
+  and the inquiry page has "Send email again". `after()` is best-effort, and this record
+  is what makes an email failure visible instead of silent.
+- **Reply-To** is the visitor, so replying from the mailbox answers them directly.
+- **No studio link in the email:** the admin address is a secret and shouldn't sit in
+  mailboxes.
+- **Settings:** `RESEND_API_KEY`, `INQUIRY_EMAIL_TO` and `INQUIRY_EMAIL_FROM`, all
+  optional. Without them, inquiries are still saved and the inbox says email isn't set
+  up.
+  - Until a domain is verified in Resend, the sender must be `onboarding@resend.dev`,
+    and Resend only delivers to the Resend account's own address.
+  - A confirmation email to the visitor needs a verified domain. It can come at launch
+    (Phase 7).
+
+### D-32 ✅ Inquiry inbox in the studio
+- **Tabs:** Inbox (everything but spam), New, Contacted, Closed and Spam, with counts
+  and 50 per page. New inquiries are highlighted, and the dashboard shows how many are
+  new.
+- **Inquiry page:**
+  - the message (always shown as plain text) and all details, including the page the
+    visitor came from and when they gave privacy consent;
+  - **Reply by email**, a prefilled `mailto:` that also marks a new inquiry as
+    contacted;
+  - status and private notes;
+  - mark as spam or not spam;
+  - **Delete permanently**, for when someone asks for their data to be removed.
+- **Privacy:** the IP address is stored only as an HMAC hash (D-17).
 
 ## Open items for the owner
 1. Real contact details: address, office hours, map embed, and the email to use (D-14).
