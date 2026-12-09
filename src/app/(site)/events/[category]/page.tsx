@@ -6,7 +6,8 @@ import { CloudImage } from "@/components/ui/cloud-image";
 import { BookCallButton, CtaPanel } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
 import { PageHero } from "@/components/ui/section-heading";
-import { getCategories, getCategory, getPublishedEvents } from "@/lib/data/public";
+import { getCategories, getCategory, getPublishedEvents, getSeo } from "@/lib/data/public";
+import { buildMetadata } from "@/lib/seo";
 
 /**
  * D-18: unknown slugs block on a full render so notFound() can send a real 404 status.
@@ -21,10 +22,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/events/[category]">): Promise<Metadata> {
   const category = await getCategory((await params).category);
   if (!category) notFound();
-  return {
+  return buildMetadata(await getSeo({ categorySlug: category.slug }), {
     title: `${category.heading} | Memorica`,
-    description: category.description?.slice(0, 160) ?? undefined,
-  };
+    description: category.description,
+    path: `/events/${category.slug}`,
+    image: category.cover,
+  });
 }
 
 export default async function CategoryPage({ params }: PageProps<"/events/[category]">) {

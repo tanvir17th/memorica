@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { GalleryBrowser } from "@/components/media/gallery-browser";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
-import { BEHIND_THE_SCENES, getCategories, getGallery, getPageSeo } from "@/lib/data/public";
+import { BEHIND_THE_SCENES, getCategories, getGallery, getSeo } from "@/lib/data/public";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("gallery");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "gallery" }), { title: "Gallery | Memorica", path: "/gallery" });
 }
 
 export default async function GalleryPage() {

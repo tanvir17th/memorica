@@ -1,7 +1,8 @@
 import "server-only";
 
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { draftMode } from "next/headers";
 import { db } from "@/db";
 import {
   eventCards,
@@ -23,6 +24,10 @@ import {
  *   seo         — any page_seo change
  *
  * Results are plain serialisable objects (dates as ISO strings).
+ *
+ * Preview (FR-11): while Draft Mode is on (enabled only by a signed-in admin), every
+ * "use cache" function re-runs per request and drafts are included. Other visitors
+ * only ever get published content from the cache.
  */
 export const TAGS = { categories: "categories", events: "events", gallery: "gallery", seo: "seo" } as const;
 
@@ -58,6 +63,8 @@ export interface EventSummary {
 }
 
 export interface EventDetail extends EventSummary {
+  id: string;
+  status: "draft" | "published";
   content: string | null;
   publishedAt: string | null;
   updatedAt: string;
@@ -79,6 +86,12 @@ export interface GalleryEntry {
 export interface Seo {
   metaTitle: string | null;
   metaDescription: string | null;
+  focusKeywords: string | null;
+  canonicalUrl: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  ogImage: Media | null;
+  noIndex: boolean;
 }
 
 export const BEHIND_THE_SCENES = { slug: "behind-the-scenes", label: "Behind the Scenes" } as const;
@@ -99,6 +112,9 @@ function toMedia(asset: AssetRow | null | undefined, fallbackAlt: string, altOve
 }
 
 const published = eq(eventCards.status, "published");
+
+/** Draft Mode is readable inside "use cache"; when on, drafts are shown (preview). */
+const previewing = async () => (await draftMode()).isEnabled;
 
 // ─── Categories ──────────────────────────────────────────────────────────────
 
@@ -172,7 +188,7 @@ export async function getPublishedEvents(categorySlug?: string): Promise<EventSu
     .from(eventCards)
     .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
     .leftJoin(mediaAssets, eq(eventCards.coverAssetId, mediaAssets.id))
-    .where(categorySlug ? and(published, eq(eventCategories.slug, categorySlug)) : published)
+    .where(and((await previewing()) ? undefined : published, categorySlug ? eq(eventCategories.slug, categorySlug) : undefined))
     .orderBy(asc(eventCards.displayOrder), sql`${eventCards.eventDate} DESC NULLS LAST`, desc(eventCards.publishedAt));
   return rows.map(toSummary);
 }
@@ -191,6 +207,7 @@ export async function getEvent(categorySlug: string, slug: string): Promise<Even
     .select({
       ...summaryColumns,
       id: eventCards.id,
+      status: eventCards.status,
       content: eventCards.content,
       publishedAt: eventCards.publishedAt,
       updatedAt: eventCards.updatedAt,
@@ -198,7 +215,7 @@ export async function getEvent(categorySlug: string, slug: string): Promise<Even
     .from(eventCards)
     .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
     .leftJoin(mediaAssets, eq(eventCards.coverAssetId, mediaAssets.id))
-    .where(and(published, eq(eventCategories.slug, categorySlug), eq(eventCards.slug, slug)));
+    .where(and((await previewing()) ? undefined : published, eq(eventCategories.slug, categorySlug), eq(eventCards.slug, slug)));
   if (!row) return null;
 
   const media = await db
@@ -210,6 +227,8 @@ export async function getEvent(categorySlug: string, slug: string): Promise<Even
 
   return {
     ...toSummary(row),
+    id: row.id,
+    status: row.status,
     content: row.content,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     updatedAt: row.updatedAt.toISOString(),
@@ -230,7 +249,7 @@ export async function getWeddingSpotlight(): Promise<EventDetail | null> {
     .select({ slug: eventCards.slug, category: eventCategories.slug })
     .from(eventCards)
     .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
-    .where(and(published, eq(eventCards.isWeddingSpotlight, true)))
+    .where(and((await previewing()) ? undefined : published, eq(eventCards.isWeddingSpotlight, true)))
     .orderBy(desc(eventCards.publishedAt))
     .limit(1);
   return row ? getEvent(row.category, row.slug) : null;
@@ -242,6 +261,7 @@ export async function getGallery(): Promise<GalleryEntry[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.gallery, TAGS.events, TAGS.categories);
+  const preview = await previewing();
 
   const rows = await db
     .select({
@@ -260,7 +280,7 @@ export async function getGallery(): Promise<GalleryEntry[]> {
     .innerJoin(mediaAssets, eq(galleryItems.assetId, mediaAssets.id))
     .leftJoin(eventCategories, eq(galleryItems.categoryId, eventCategories.id))
     .leftJoin(eventCards, eq(galleryItems.eventCardId, eventCards.id))
-    .where(eq(galleryItems.status, "published"))
+    .where(preview ? undefined : eq(galleryItems.status, "published"))
     .orderBy(asc(galleryItems.displayOrder));
 
   return rows.map((r) => ({
@@ -271,21 +291,43 @@ export async function getGallery(): Promise<GalleryEntry[]> {
     filter: r.categorySlug ?? BEHIND_THE_SCENES.slug,
     filterLabel: r.categoryName ?? BEHIND_THE_SCENES.label,
     eventHref:
-      r.eventSlug && r.eventStatus === "published" && r.categorySlug ? `/events/${r.categorySlug}/${r.eventSlug}` : null,
+      r.eventSlug && r.categorySlug && (r.eventStatus === "published" || preview) ? `/events/${r.categorySlug}/${r.eventSlug}` : null,
     media: toMedia(r.asset, r.title, r.altText)!,
   }));
 }
 
-// ─── SEO (basic title/description; full OG + JSON-LD in Phase 6) ─────────────
+// ─── SEO (FR-12) ─────────────────────────────────────────────────────────────
 
-export async function getPageSeo(key: StaticPageKey): Promise<Seo | null> {
+export type SeoTarget = { page: StaticPageKey } | { eventId: string } | { categorySlug: string };
+
+/** The SEO record for a static page, an event or a category, or null if none was entered. */
+export async function getSeo(target: SeoTarget): Promise<Seo | null> {
   "use cache";
   cacheLife("max");
-  cacheTag(TAGS.seo);
+  cacheTag(TAGS.seo, TAGS.categories);
 
+  const where =
+    "page" in target
+      ? eq(pageSeo.pageKey, target.page)
+      : "eventId" in target
+        ? eq(pageSeo.eventCardId, target.eventId)
+        : eq(eventCategories.slug, target.categorySlug);
   const [row] = await db
-    .select({ metaTitle: pageSeo.metaTitle, metaDescription: pageSeo.metaDescription })
+    .select({ seo: pageSeo, image: mediaAssets })
     .from(pageSeo)
-    .where(and(eq(pageSeo.pageKey, key), isNull(pageSeo.eventCardId)));
-  return row ?? null;
+    .leftJoin(eventCategories, eq(pageSeo.categoryId, eventCategories.id))
+    .leftJoin(mediaAssets, eq(pageSeo.ogImageAssetId, mediaAssets.id))
+    .where(where);
+  if (!row) return null;
+  const { seo } = row;
+  return {
+    metaTitle: seo.metaTitle,
+    metaDescription: seo.metaDescription,
+    focusKeywords: seo.focusKeywords,
+    canonicalUrl: seo.canonicalUrl,
+    ogTitle: seo.ogTitle,
+    ogDescription: seo.ogDescription,
+    ogImage: toMedia(row.image, seo.ogTitle ?? seo.metaTitle ?? ""),
+    noIndex: seo.noIndex,
+  };
 }

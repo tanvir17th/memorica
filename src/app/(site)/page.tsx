@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Expandable } from "@/components/home/expandable";
 import { Faq } from "@/components/home/faq";
@@ -12,12 +13,11 @@ import { Marquee } from "@/components/ui/marquee";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { faqs, heroAvatars, heroSlides, homeStats, journeyPhotos, milestones, testimonials, whyMemorica } from "@/content/company";
 import { homeServiceTiles } from "@/content/services";
-import { getCategories, getPageSeo } from "@/lib/data/public";
+import { getCategories, getSeo } from "@/lib/data/public";
 import type { ContentImage } from "@/lib/legacy-assets";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("home");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "home" }), { title: "Memorica | Event Management", path: "/" });
 }
 
 const highlightImages: ContentImage[] = [

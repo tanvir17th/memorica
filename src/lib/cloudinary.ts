@@ -21,3 +21,9 @@ export function videoPosterUrl(publicId: string, width = 1200) {
 export function videoUrl(publicId: string, width = 1280) {
   return `${BASE}/video/upload/f_auto:video,q_auto,c_limit,w_${width}/${publicId}`;
 }
+
+/** 1200×630 JPEG for Open Graph / social cards (scrapers don't all negotiate f_auto). */
+export function socialImageUrl(publicId: string, type: "image" | "video" = "image") {
+  const t = "c_fill,g_auto,w_1200,h_630,q_auto,f_jpg";
+  return type === "video" ? `${BASE}/video/upload/so_0,${t}/${publicId}.jpg` : `${BASE}/image/upload/${t}/${publicId}`;
+}

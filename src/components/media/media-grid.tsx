@@ -18,9 +18,10 @@ export function MediaGrid({ media, eventTitle }: { media: EventDetail["media"]; 
               type="button"
               onClick={() => setOpen(i)}
               className="gallery-item group block h-full min-h-[180px] w-full"
-              aria-label={`${m.type === "video" ? "Play video" : "View photo"}: ${m.caption ?? m.alt}`}
+              aria-label={`${m.type === "video" ? "Play video" : "View photo"}: ${m.alt}`}
             >
-              <CloudImage source={m} alt="" fill sizes={i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 50vw"} className="object-cover" />
+              {/* Alt text stays on the image for image search; the button is named by the same text. */}
+              <CloudImage source={m} alt={m.alt} fill sizes={i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 50vw"} className="object-cover" />
               {m.type === "video" && <PlayBadge />}
               {m.caption && (
                 <span className="overlay">

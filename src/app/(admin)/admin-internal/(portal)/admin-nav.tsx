@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { ADMIN_INTERNAL_SEGMENT } from "@/lib/admin/paths";
 
-const ITEMS = [
+const ITEMS: { href: string; label: string; soon?: string }[] = [
   { href: "", label: "Dashboard" },
-  { href: "/events", label: "Events", soon: "Phase 4" },
-  { href: "/gallery", label: "Gallery", soon: "Phase 4" },
-  { href: "/seo", label: "SEO", soon: "Phase 4" },
+  { href: "/events", label: "Events" },
+  { href: "/categories", label: "Categories" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/seo", label: "SEO" },
   { href: "/inquiries", label: "Inquiries", soon: "Phase 5" },
   { href: "/account", label: "Account" },
 ];
@@ -31,7 +32,8 @@ function Items({ base, pathname }: { base: string; pathname: string | null }) {
             </li>
           );
         }
-        const active = current === href;
+        // Sections stay highlighted on their sub-pages (e.g. an event's editor).
+        const active = item.href === "" ? current === href : current === href || current?.startsWith(`${href}/`);
         return (
           <li key={item.href}>
             <Link

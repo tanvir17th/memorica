@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { BookCallButton, CtaPanel } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
 import { Marquee } from "@/components/ui/marquee";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
 import { services } from "@/content/services";
-import { getPageSeo } from "@/lib/data/public";
+import { getSeo } from "@/lib/data/public";
 import type { ContentImage } from "@/lib/legacy-assets";
 import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("services");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "services" }), { title: "Services | Memorica", path: "/services" });
 }
 
 const planningStrip: ContentImage[] = [1, 2, 3, 4, 5].map((n) => ({ src: `events-page/wedding-${n}.png` as ContentImage["src"], alt: "" }));

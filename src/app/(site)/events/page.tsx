@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { BookCallButton } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
 import { Marquee } from "@/components/ui/marquee";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
-import { getCategories, getPageSeo, getWeddingSpotlight } from "@/lib/data/public";
+import { getCategories, getSeo, getWeddingSpotlight } from "@/lib/data/public";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("events");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "events" }), { title: "Events | Memorica", path: "/events" });
 }
 
 export default async function EventsPage() {

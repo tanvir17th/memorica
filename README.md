@@ -50,6 +50,19 @@ legacy/           The original HTML site
   `npm run admin:create-owner -- --reset`, then remove it again. This also signs out
   every device.
 
+## Managing content
+Sign in at `/<ADMIN_PATH>`. The studio has four sections:
+- **Events:** create an event (it starts as a draft), write its story in Markdown, choose
+  a cover, add photos and videos with captions and alt text, then **Publish**. Use
+  **Preview** to see a draft on the real site; only your browser sees it.
+- **Gallery:** add photos and videos (new items are drafts), set their order, filter
+  and tile size, then publish.
+- **Categories:** edit the copy, cover and SEO for the eight category pages.
+- **SEO:** set search titles, descriptions and share images for the main pages. Events
+  and categories have their own SEO section.
+
+Published changes appear on the site immediately.
+
 ## Changing the schema
 Edit `src/db/schema.ts`, then:
 ```bash

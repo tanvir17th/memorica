@@ -53,7 +53,7 @@ export function GalleryBrowser({ entries, filters }: { entries: GalleryEntry[]; 
             >
               <CloudImage
                 source={e.media}
-                alt=""
+                alt={e.media.alt}
                 fill
                 sizes={e.layout === "standard" ? "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" : "(min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw"}
                 className="object-cover"

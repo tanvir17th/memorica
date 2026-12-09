@@ -5,8 +5,10 @@ import { MediaGrid } from "@/components/media/media-grid";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { CtaPanel } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
-import { getEvent, getPublishedEventParams } from "@/lib/data/public";
-import { formatDate, toParagraphs } from "@/lib/format";
+import { getEvent, getPublishedEventParams, getSeo } from "@/lib/data/public";
+import { buildMetadata } from "@/lib/seo";
+import { Markdown } from "@/components/ui/markdown";
+import { formatDate } from "@/lib/format";
 
 /**
  * D-18: unknown slugs block on a full render so notFound() can send a real 404 status.
@@ -25,7 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/events/[category]
   const { category, slug } = await params;
   const event = await getEvent(category, slug);
   if (!event) notFound();
-  return { title: `${event.title} | Memorica`, description: event.summary?.slice(0, 160) ?? undefined };
+  return buildMetadata(await getSeo({ eventId: event.id }), {
+    title: `${event.title} | Memorica`,
+    description: event.summary,
+    path: `/events/${event.categorySlug}/${event.slug}`,
+    image: event.cover,
+    type: "article",
+  });
 }
 
 export default async function EventPage({ params }: PageProps<"/events/[category]/[slug]">) {
@@ -77,7 +85,7 @@ export default async function EventPage({ params }: PageProps<"/events/[category
         {(event.summary || event.content) && (
           <div className="fade-up mb-14 max-w-3xl space-y-5 text-lg leading-relaxed text-gray-600">
             {event.summary && <p className="font-display text-2xl leading-snug text-brand-navy">{event.summary}</p>}
-            {event.content && toParagraphs(event.content).map((p, i) => <p key={i}>{p}</p>)}
+            {event.content && <Markdown className="space-y-5">{event.content}</Markdown>}
           </div>
         )}
 

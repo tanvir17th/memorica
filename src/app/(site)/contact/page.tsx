@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
 import { stats } from "@/content/company";
-import { getCategories, getPageSeo } from "@/lib/data/public";
+import { getCategories, getSeo } from "@/lib/data/public";
 import { ContactForm, PrefilledContactForm } from "./contact-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("contact");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "contact" }), { title: "Contact | Memorica", path: "/contact" });
 }
 
 const promises = [

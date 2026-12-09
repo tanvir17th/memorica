@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { CtaPanel } from "@/components/ui/cta";
 import { Marquee } from "@/components/ui/marquee";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
 import { journeyPhotos, milestones } from "@/content/company";
 import { siteConfig } from "@/config/site";
-import { getPageSeo } from "@/lib/data/public";
+import { getSeo } from "@/lib/data/public";
 import type { ContentImage } from "@/lib/legacy-assets";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("journey");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "journey" }), { title: "Our Journey | Memorica", path: "/journey" });
 }
 
 const strip: ContentImage[] = [

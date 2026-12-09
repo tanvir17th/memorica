@@ -294,6 +294,71 @@ to `events/corporate.png`, which is already there.
   Neon is never touched. The tests cover hidden routes, headers, the rate limit, cookie
   attributes, revocation, password change and forged cookies.
 
+## Content management (Phase 4)
+
+### D-24 ✅ Editing and publishing model (FR-11)
+- **Drafts and publishing:**
+  - Events and gallery items are either **Draft** (never public) or **Published**.
+  - Saving a published item updates the live site straight away. There is no separate
+    draft copy of published content; for one owner, that would add complexity without
+    adding safety.
+- **Preview:** `/<ADMIN_PATH>/preview?event=…|category=…|page=…` checks the session,
+  turns on Next.js Draft Mode and opens the public URL.
+  - While it's on, the cached public queries re-run on each request and include drafts,
+    and a "Preview mode" bar with an exit button appears.
+  - Visitors never see drafts.
+  - The preview route looks the target up in the database, so it can't be used as an
+    open redirect.
+- **Live updates:** every change calls `updateTag` on the affected tags (`events`,
+  `gallery`, `categories`, `seo`), so the next visitor gets fresh pages (FR-11.3).
+- **Events:**
+  - A cover image is required to publish.
+  - The slug is generated from the title and unique within the category.
+  - Only a wedding event can be the Wedding Spotlight, and flagging one clears the
+    previous one.
+  - Changing a published event's slug changes its address. There are no automatic
+    redirects yet (follow-up).
+- **Categories:** the 8 categories are fixed; their copy, cover and SEO are editable and
+  always live.
+- **Gallery:** new items start as drafts. A linked event sets the item's filter.
+- **Deleting:** deleting an event or gallery item removes only that usage. The file stays
+  in the media library.
+
+### D-25 ✅ Media uploads (FR-11.2)
+- **Direct upload:** the browser uploads straight to Cloudinary with a short-lived signed
+  request, so files never pass through Vercel's 4.5 MB request limit. Uploads go to the
+  `memorica/uploads/` folder.
+- **Verification:** the server records an upload only from that folder, and reads its
+  type, size and dimensions back from Cloudinary's Admin API instead of trusting the
+  browser.
+- **Limits:** 10 MB per image and 100 MB per video, Cloudinary's free-plan limits. The
+  browser checks these before uploading.
+- **Picker:** the media picker lets you upload new files or reuse anything in the
+  library, including the legacy photos.
+- **Follow-up:** removing files from the library (and from Cloudinary) isn't built yet.
+
+### D-26 ✅ Rich text and SEO output
+- **Markdown:** event stories are Markdown, rendered with `react-markdown`.
+  - Raw HTML is ignored, so content can't inject scripts.
+  - Images inside the text are ignored, since photos belong in the media list.
+  - Headings start at h2, because the page owns its h1.
+- **SEO fields:** meta title, description, keywords, canonical URL, Open Graph
+  title/description/image, and noindex.
+  - Every page, event and category uses one helper (`src/lib/seo.ts`), and blank fields
+    fall back to the content's own title, summary and cover.
+  - Share images are 1200×630 JPEG crops from Cloudinary.
+- **Phase 6:** the sitemap, `robots.txt` and JSON-LD remain Phase 6.
+
+### D-27 ✅ Fixes found while testing Phase 4
+- **Form reset bug:** React 19 resets a `<form action>` after every submission. That
+  wiped unsaved edits whenever validation failed, and it reset the category dropdown,
+  which silently moved an event to the Wedding category on its next save. CMS forms now
+  submit through `useFormAction` (`src/components/admin/use-form-action.ts`), which
+  avoids the reset. The sign-in and password forms keep it deliberately, so password
+  fields clear.
+- **Alt text:** public event and gallery images had `alt=""`, so the alt text entered in
+  the CMS never reached image search. Each image now carries its alt text.
+
 ---
 
 ## Open items for the owner

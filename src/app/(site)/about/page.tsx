@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
 import { aboutStats, team, values, vision } from "@/content/company";
-import { getPageSeo } from "@/lib/data/public";
+import { getSeo } from "@/lib/data/public";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("about");
-  return { title: seo?.metaTitle ?? undefined, description: seo?.metaDescription ?? undefined };
+  return buildMetadata(await getSeo({ page: "about" }), { title: "About Us | Memorica", path: "/about" });
 }
 
 export default async function AboutPage() {

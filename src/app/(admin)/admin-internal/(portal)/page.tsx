@@ -14,6 +14,7 @@ const drafts = (status: AnyColumn) => sql<number>`count(*) filter (where ${statu
 
 export default async function DashboardPage() {
   const { admin } = await requireAdminPage();
+  const base = adminBase();
   const [[events], [gallery], [inbox]] = await Promise.all([
     db.select({ published: published(eventCards.status), drafts: drafts(eventCards.status) }).from(eventCards),
     db.select({ published: published(galleryItems.status), drafts: drafts(galleryItems.status) }).from(galleryItems),
@@ -39,13 +40,22 @@ export default async function DashboardPage() {
           </div>
         ))}
       </dl>
-      <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
-        <p className="font-medium text-slate-700">Content editing is on its way</p>
-        <p className="mt-1">
-          Editing events, the gallery and SEO comes in the next phase. Meanwhile you can manage your password and
-          signed-in devices under <Link href={`${adminBase()}/account`} className="font-medium text-brand-violet hover:underline">Account</Link>.
-        </p>
-      </div>
+      <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-wider text-slate-400">Manage</h2>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {[
+          { href: "/events", title: "Events", text: "Create events, write their story, add photos and videos, publish." },
+          { href: "/gallery", title: "Gallery", text: "Add, order and publish gallery photos and videos." },
+          { href: "/categories", title: "Categories", text: "Edit category copy, covers and their pages." },
+          { href: "/seo", title: "SEO", text: "Search titles, descriptions and share images for the main pages." },
+        ].map((l) => (
+          <li key={l.href}>
+            <Link href={`${base}${l.href}`} className="block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-brand-violet/40 hover:bg-slate-50">
+              <p className="font-medium text-brand-navy">{l.title} →</p>
+              <p className="mt-1 text-sm text-slate-500">{l.text}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
