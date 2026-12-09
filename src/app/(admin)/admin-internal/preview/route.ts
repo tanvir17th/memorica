@@ -3,6 +3,7 @@ import { draftMode } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { eventCards, eventCategories } from "@/db/schema";
+import { getDraft } from "@/lib/admin/event-content";
 import { isStaticPageKey } from "@/lib/admin/cms";
 import { getSession } from "@/lib/admin/session";
 
@@ -29,7 +30,11 @@ export async function GET(request: Request) {
       .from(eventCards)
       .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
       .where(eq(eventCards.id, eventId));
-    if (row) target = `/events/${row.category}/${row.slug}`;
+    // Pending changes may move the event: preview it at the address it will have.
+    const draft = row && (await getDraft(eventId));
+    const [moved] = draft ? await db.select({ slug: eventCategories.slug }).from(eventCategories).where(eq(eventCategories.id, draft.snapshot.event.categoryId)) : [];
+    if (draft && moved) target = `/events/${moved.slug}/${draft.snapshot.event.slug}`;
+    else if (row) target = `/events/${row.category}/${row.slug}`;
   } else if (categorySlug) {
     const [row] = await db.select({ slug: eventCategories.slug }).from(eventCategories).where(eq(eventCategories.slug, categorySlug));
     if (row) target = `/events/${row.slug}`;

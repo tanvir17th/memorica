@@ -51,13 +51,24 @@ legacy/           The original HTML site
   every device.
 
 ## Managing content
-Sign in at `/<ADMIN_PATH>`. The studio has four sections:
+Sign in at `/<ADMIN_PATH>`. The studio has these sections:
 - **Events:** create an event (it starts as a draft), write its story in Markdown, choose
   a cover, add photos and videos with captions and alt text, then **Publish**. Use
   **Preview** to see a draft on the real site; only your browser sees it.
+  - **Editing a live event:** your edits are kept as *pending changes*, and the live page
+    stays as it is. Click **Publish changes** to make them live, or **Discard changes**.
+    You can preview pending changes first.
+  - **History:** at the bottom of the editor. **Undo last publish** puts the previous
+    version back. **Restore** loads any older version as pending changes for you to
+    check and publish.
+  - **Changing the address:** if you change a live event's slug or category, the old
+    address redirects to the new one.
 - **Gallery:** add photos and videos (new items are drafts), set their order, filter
   and tile size, then publish.
 - **Categories:** edit the copy, cover and SEO for the eight category pages.
+- **Media:** every uploaded file and where it's used. You can delete a file only when
+  nothing uses it. Deleting also removes it from Cloudinary. Use the **Unused** filter
+  to tidy up.
 - **SEO:** set search titles, descriptions and share images for the main pages. Events
   and categories have their own SEO section.
 

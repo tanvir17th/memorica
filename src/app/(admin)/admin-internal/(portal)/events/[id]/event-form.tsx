@@ -19,13 +19,19 @@ type EventValues = {
   eventDate: string | null;
   location: string | null;
   isWeddingSpotlight: boolean;
+  coverAssetId: string | null;
   status: "draft" | "published";
-  publishedAt: string | null;
 };
 
-export function EventForm({ base, event, cover: initialCover, categories, seo, seoImage }: {
+export type PendingInfo = { updatedAt: string; by: string | null; restored: boolean } | null;
+
+export function EventForm({ base, event, pending: draft, busy, onDiscard, cover: initialCover, categories, seo, seoImage }: {
   base: string;
   event: EventValues;
+  /** Unpublished edits of a live event (F-2). */
+  pending: PendingInfo;
+  busy: boolean;
+  onDiscard: () => void;
   cover: AdminMedia | null;
   categories: { id: string; slug: string; name: string }[];
   seo: SeoValues | null;
@@ -38,6 +44,7 @@ export function EventForm({ base, event, cover: initialCover, categories, seo, s
   const err = (k: string) => state.fieldErrors?.[k];
   const invalid = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-error` } : {});
   const published = event.status === "published";
+  const disabled = pending || busy;
 
   return (
     <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1fr_18rem]">
@@ -54,7 +61,7 @@ export function EventForm({ base, event, cover: initialCover, categories, seo, s
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </Field>
-              <Field label="URL slug" htmlFor="slug" error={err("slug")} hint={published ? "Changing it changes the live address." : "Lowercase words joined by hyphens."}>
+              <Field label="URL slug" htmlFor="slug" error={err("slug")} hint={published ? "Changing it changes the live address; the old one redirects." : "Lowercase words joined by hyphens."}>
                 <input id="slug" name="slug" defaultValue={event.slug} required maxLength={120} className="admin-input font-mono" {...invalid("slug")} />
               </Field>
             </div>
@@ -81,24 +88,35 @@ export function EventForm({ base, event, cover: initialCover, categories, seo, s
 
       <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
         <Card title="Publishing">
-          <p className="mb-4 text-sm text-slate-600">
-            {published ? "Live on the site. Saved changes go live immediately." : "Draft: only visible to you in preview."}
-          </p>
+          {published ? (
+            draft ? (
+              <div className="mb-4 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900 ring-1 ring-inset ring-sky-200">
+                <p className="font-medium">{draft.restored ? "An older version is loaded" : "You have pending changes"}</p>
+                <p className="mt-0.5 text-xs text-sky-800">Saved {draft.updatedAt}{draft.by ? ` by ${draft.by}` : ""}. The live page is unchanged until you publish them.</p>
+              </div>
+            ) : (
+              <p className="mb-4 text-sm text-slate-600">Live on the site. Edits are kept as pending changes until you publish them.</p>
+            )
+          ) : (
+            <p className="mb-4 text-sm text-slate-600">Draft: only visible to you in preview.</p>
+          )}
           <div className="flex flex-col gap-2">
             {published ? (
               <>
-                <button type="submit" name="intent" value="save" disabled={pending} className="admin-btn">{pending ? "Saving…" : "Save changes"}</button>
-                <button type="submit" name="intent" value="unpublish" disabled={pending} className="admin-btn-secondary">Unpublish</button>
+                <button type="submit" name="intent" value="publish-changes" disabled={disabled} className="admin-btn">{pending ? "Saving…" : "Publish changes"}</button>
+                <button type="submit" name="intent" value="save" disabled={disabled} className="admin-btn-secondary">Save without publishing</button>
+                {draft && <button type="button" onClick={onDiscard} disabled={disabled} className="admin-btn-secondary">Discard changes</button>}
               </>
             ) : (
               <>
-                <button type="submit" name="intent" value="publish" disabled={pending} className="admin-btn">{pending ? "Saving…" : "Publish"}</button>
-                <button type="submit" name="intent" value="save" disabled={pending} className="admin-btn-secondary">Save draft</button>
+                <button type="submit" name="intent" value="publish" disabled={disabled} className="admin-btn">{pending ? "Saving…" : "Publish"}</button>
+                <button type="submit" name="intent" value="save" disabled={disabled} className="admin-btn-secondary">Save draft</button>
               </>
             )}
             <a href={`${base}/preview?event=${event.id}`} target="_blank" rel="noopener" className="admin-btn-secondary">Preview ↗</a>
+            {published && <button type="submit" name="intent" value="unpublish" disabled={disabled} className="mt-2 text-sm font-medium text-slate-500 hover:text-red-600">Unpublish</button>}
           </div>
-          <p className="mt-3 text-xs text-slate-500">Preview shows the last saved version.</p>
+          <p className="mt-3 text-xs text-slate-500">{published ? "Preview shows the last saved version, including pending changes." : "Preview shows the last saved version."}</p>
         </Card>
 
         <Card title="Cover image">

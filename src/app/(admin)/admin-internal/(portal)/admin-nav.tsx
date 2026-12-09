@@ -10,6 +10,7 @@ const ITEMS: { href: string; label: string; soon?: string }[] = [
   { href: "/events", label: "Events" },
   { href: "/categories", label: "Categories" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/media", label: "Media" },
   { href: "/seo", label: "SEO" },
   { href: "/inquiries", label: "Inquiries", soon: "Phase 5" },
   { href: "/account", label: "Account" },

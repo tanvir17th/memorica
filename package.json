@@ -18,7 +18,10 @@
     "assets:upload": "tsx scripts/upload-legacy-assets.ts",
     "db:seed": "tsx scripts/seed.ts",
     "admin:create-owner": "tsx scripts/create-owner.ts",
-    "db:verify-local": "tsx scripts/verify-local.ts"
+    "db:verify-local": "tsx scripts/verify-local.ts",
+    "assets:refs": "tsx scripts/gen-asset-references.ts",
+    "prebuild": "npm run -s assets:refs",
+    "predev": "npm run -s assets:refs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

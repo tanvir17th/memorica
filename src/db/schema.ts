@@ -12,6 +12,7 @@
  *   - `admin_sessions` and `login_attempts` back the stealth admin (FR-10.4).
  */
 import { sql } from "drizzle-orm";
+import type { EventSnapshot } from "./event-snapshot";
 import {
   boolean,
   check,
@@ -147,7 +148,7 @@ export const eventCategories = pgTable(
     coveredItems: jsonb("covered_items").$type<string[]>().notNull().default([]),
     /** Short tag chips on the home-page category card. */
     cardTags: jsonb("card_tags").$type<string[]>().notNull().default([]),
-    coverAssetId: uuid("cover_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    coverAssetId: uuid("cover_asset_id").references(() => mediaAssets.id, { onDelete: "restrict" }),
     displayOrder: integer("display_order").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -170,7 +171,7 @@ export const eventCards = pgTable(
     content: text("content"),
     eventDate: date("event_date"),
     location: varchar("location", { length: 255 }),
-    coverAssetId: uuid("cover_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    coverAssetId: uuid("cover_asset_id").references(() => mediaAssets.id, { onDelete: "restrict" }),
     isFeatured: boolean("is_featured").notNull().default(false),
     isWeddingSpotlight: boolean("is_wedding_spotlight").notNull().default(false),
     status: publishStatus("status").notNull().default("draft"),
@@ -269,7 +270,7 @@ export const pageSeo = pgTable(
     canonicalUrl: text("canonical_url"),
     ogTitle: varchar("og_title", { length: 255 }),
     ogDescription: text("og_description"),
-    ogImageAssetId: uuid("og_image_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    ogImageAssetId: uuid("og_image_asset_id").references(() => mediaAssets.id, { onDelete: "restrict" }),
     noIndex: boolean("no_index").notNull().default(false),
     /** Extra JSON-LD merged over the generated defaults. */
     structuredData: jsonb("structured_data").$type<Record<string, unknown>>(),
@@ -316,6 +317,66 @@ export const inquiries = pgTable(
   ],
 );
 
+// ─── Safe live editing (F-2) ─────────────────────────────────────────────────
+
+export const revisionReason = pgEnum("revision_reason", ["publish", "publish_changes", "restore"]);
+
+/** Pending changes to a published event; the live rows stay untouched until published. */
+export const eventDrafts = pgTable("event_drafts", {
+  eventCardId: uuid("event_card_id")
+    .primaryKey()
+    .references(() => eventCards.id, { onDelete: "cascade" }),
+  snapshot: jsonb("snapshot").$type<EventSnapshot>().notNull(),
+  /** Set when an older revision was loaded; publishing then records the revision as a "restore". */
+  restoredFrom: uuid("restored_from"),
+  updatedBy: uuid("updated_by").references(() => admins.id, { onDelete: "set null" }),
+  updatedAt: updatedAt(),
+});
+
+/** What went live, and when: one row per publish (newest 30 kept per event). */
+export const eventRevisions = pgTable(
+  "event_revisions",
+  {
+    id: id(),
+    eventCardId: uuid("event_card_id")
+      .notNull()
+      .references(() => eventCards.id, { onDelete: "cascade" }),
+    snapshot: jsonb("snapshot").$type<EventSnapshot>().notNull(),
+    reason: revisionReason("reason").notNull(),
+    createdBy: uuid("created_by").references(() => admins.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("event_revisions_event_time_idx").on(t.eventCardId, t.createdAt)],
+);
+
+/** Old public addresses of an event, answered with a permanent redirect to its current one. */
+export const eventSlugRedirects = pgTable(
+  "event_slug_redirects",
+  {
+    id: id(),
+    categorySlug: varchar("category_slug", { length: 100 }).notNull(),
+    slug: varchar("slug", { length: 255 }).notNull(),
+    eventCardId: uuid("event_card_id")
+      .notNull()
+      .references(() => eventCards.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("event_slug_redirects_path_uq").on(t.categorySlug, t.slug)],
+);
+
+// ─── Media deletion (F-1) ────────────────────────────────────────────────────
+
+/** Cloudinary deletions that failed after the database row was removed; retried from the studio. */
+export const mediaDeletionFailures = pgTable("media_deletion_failures", {
+  id: id(),
+  cloudinaryPublicId: varchar("cloudinary_public_id", { length: 255 }).notNull().unique(),
+  mediaType: mediaType("media_type").notNull(),
+  error: text("error"),
+  attempts: integer("attempts").notNull().default(1),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 // ─── Inferred types ──────────────────────────────────────────────────────────
 
 export type Admin = typeof admins.$inferSelect;
@@ -328,3 +389,5 @@ export type GalleryItem = typeof galleryItems.$inferSelect;
 export type PageSeo = typeof pageSeo.$inferSelect;
 export type Inquiry = typeof inquiries.$inferSelect;
 export type NewInquiry = typeof inquiries.$inferInsert;
+export type EventDraft = typeof eventDrafts.$inferSelect;
+export type EventRevision = typeof eventRevisions.$inferSelect;

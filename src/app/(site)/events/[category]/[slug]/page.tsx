@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { MediaGrid } from "@/components/media/media-grid";
 import { CloudImage } from "@/components/ui/cloud-image";
 import { CtaPanel } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
-import { getEvent, getPublishedEventParams, getSeo } from "@/lib/data/public";
+import { getEvent, getEventRedirect, getPublishedEventParams, getSeo } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
 import { Markdown } from "@/components/ui/markdown";
 import { formatDate } from "@/lib/format";
@@ -23,10 +23,18 @@ export async function generateStaticParams({ params }: { params: { category?: st
   return params.category ? all.filter((p) => p.category === params.category) : all;
 }
 
+/** The event, or a 308 to its current address if this is an old one (F-2), or a 404. */
+async function findEvent(category: string, slug: string) {
+  const event = await getEvent(category, slug);
+  if (event) return event;
+  const moved = await getEventRedirect(category, slug);
+  if (moved) permanentRedirect(moved);
+  notFound();
+}
+
 export async function generateMetadata({ params }: PageProps<"/events/[category]/[slug]">): Promise<Metadata> {
   const { category, slug } = await params;
-  const event = await getEvent(category, slug);
-  if (!event) notFound();
+  const event = await findEvent(category, slug);
   return buildMetadata(await getSeo({ eventId: event.id }), {
     title: `${event.title} | Memorica`,
     description: event.summary,
@@ -38,8 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/events/[category]
 
 export default async function EventPage({ params }: PageProps<"/events/[category]/[slug]">) {
   const { category, slug } = await params;
-  const event = await getEvent(category, slug);
-  if (!event) notFound();
+  const event = await findEvent(category, slug);
 
   return (
     <article>

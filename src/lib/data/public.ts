@@ -1,13 +1,16 @@
 import "server-only";
 
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 import { db } from "@/db";
+import type { EventSnapshot } from "@/db/event-snapshot";
 import {
   eventCards,
   eventCategories,
+  eventDrafts,
   eventMedia,
+  eventSlugRedirects,
   galleryItems,
   mediaAssets,
   pageSeo,
@@ -203,6 +206,11 @@ export async function getEvent(categorySlug: string, slug: string): Promise<Even
   cacheLife("max");
   cacheTag(TAGS.events, TAGS.categories);
 
+  if (await previewing()) {
+    const pending = await getPendingEvent(categorySlug, slug);
+    if (pending) return pending;
+  }
+
   const [row] = await db
     .select({
       ...summaryColumns,
@@ -237,6 +245,81 @@ export async function getEvent(categorySlug: string, slug: string): Promise<Even
       caption: m.caption,
     })),
   };
+}
+
+/**
+ * Preview only (F-2): a live event with pending changes renders those changes, found by
+ * the draft's address or by the live one.
+ */
+async function getPendingEvent(categorySlug: string, slug: string): Promise<EventDetail | null> {
+  const byDraftPath = await db
+    .select({ eventId: eventDrafts.eventCardId })
+    .from(eventDrafts)
+    .innerJoin(eventCategories, sql`${eventCategories.id} = (${eventDrafts.snapshot} -> 'event' ->> 'categoryId')::uuid`)
+    .where(and(eq(eventCategories.slug, categorySlug), sql`${eventDrafts.snapshot} -> 'event' ->> 'slug' = ${slug}`))
+    .limit(1);
+  const byLivePath = byDraftPath.length
+    ? byDraftPath
+    : await db
+        .select({ eventId: eventDrafts.eventCardId })
+        .from(eventDrafts)
+        .innerJoin(eventCards, eq(eventDrafts.eventCardId, eventCards.id))
+        .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
+        .where(and(eq(eventCategories.slug, categorySlug), eq(eventCards.slug, slug)));
+  const eventId = byLivePath[0]?.eventId;
+  if (!eventId) return null;
+
+  const [row] = await db
+    .select({ draft: eventDrafts, status: eventCards.status, publishedAt: eventCards.publishedAt })
+    .from(eventDrafts)
+    .innerJoin(eventCards, eq(eventDrafts.eventCardId, eventCards.id))
+    .where(eq(eventDrafts.eventCardId, eventId));
+  if (!row) return null;
+  const s = row.draft.snapshot as EventSnapshot;
+  const [category] = await db.select().from(eventCategories).where(eq(eventCategories.id, s.event.categoryId));
+  if (!category) return null;
+  const ids = [s.event.coverAssetId, ...s.media.map((m) => m.assetId)].filter((x): x is string => !!x);
+  const assets = new Map((ids.length ? await db.select().from(mediaAssets).where(inArray(mediaAssets.id, ids)) : []).map((a) => [a.id, a]));
+  const e = s.event;
+
+  return {
+    id: eventId,
+    status: row.status,
+    slug: e.slug,
+    title: e.title,
+    summary: e.summary,
+    eventDate: e.eventDate,
+    location: e.location,
+    categorySlug: category.slug,
+    categoryName: category.heading,
+    cover: toMedia(e.coverAssetId ? assets.get(e.coverAssetId) : null, e.title),
+    content: e.content,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+    updatedAt: row.draft.updatedAt.toISOString(),
+    media: s.media.flatMap((m) => {
+      const media = toMedia(assets.get(m.assetId), m.caption ?? e.title, m.altText);
+      return media ? [{ ...media, caption: m.caption }] : [];
+    }),
+  };
+}
+
+/**
+ * Where an old address of an event lives now (F-2): its current path if the event is
+ * published, else null. Old addresses are recorded when a published event's slug or
+ * category changes.
+ */
+export async function getEventRedirect(categorySlug: string, slug: string): Promise<string | null> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.events, TAGS.categories);
+
+  const [row] = await db
+    .select({ slug: eventCards.slug, category: eventCategories.slug })
+    .from(eventSlugRedirects)
+    .innerJoin(eventCards, eq(eventSlugRedirects.eventCardId, eventCards.id))
+    .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
+    .where(and(eq(eventSlugRedirects.categorySlug, categorySlug), eq(eventSlugRedirects.slug, slug), published));
+  return row && (row.category !== categorySlug || row.slug !== slug) ? `/events/${row.category}/${row.slug}` : null;
 }
 
 /** The published event flagged as the Wedding Spotlight (D-08), newest first. */
@@ -305,6 +388,16 @@ export async function getSeo(target: SeoTarget): Promise<Seo | null> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.seo, TAGS.categories);
+
+  if ("eventId" in target && (await previewing())) {
+    const [draft] = await db.select({ snapshot: eventDrafts.snapshot }).from(eventDrafts).where(eq(eventDrafts.eventCardId, target.eventId));
+    if (draft) {
+      const seo = (draft.snapshot as EventSnapshot).seo;
+      if (!seo) return null;
+      const [image] = seo.ogImageAssetId ? await db.select().from(mediaAssets).where(eq(mediaAssets.id, seo.ogImageAssetId)) : [];
+      return { ...seo, ogImage: toMedia(image, seo.ogTitle ?? seo.metaTitle ?? "") };
+    }
+  }
 
   const where =
     "page" in target

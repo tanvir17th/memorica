@@ -299,9 +299,10 @@ to `events/corporate.png`, which is already there.
 ### D-24 ✅ Editing and publishing model (FR-11)
 - **Drafts and publishing:**
   - Events and gallery items are either **Draft** (never public) or **Published**.
-  - Saving a published item updates the live site straight away. There is no separate
-    draft copy of published content; for one owner, that would add complexity without
-    adding safety.
+  - Gallery items and categories: saving a published item updates the live site straight
+    away.
+  - Published events keep edits as pending changes until you publish them (superseded
+    by D-28).
 - **Preview:** `/<ADMIN_PATH>/preview?event=…|category=…|page=…` checks the session,
   turns on Next.js Draft Mode and opens the public URL.
   - While it's on, the cached public queries re-run on each request and include drafts,
@@ -316,8 +317,8 @@ to `events/corporate.png`, which is already there.
   - The slug is generated from the title and unique within the category.
   - Only a wedding event can be the Wedding Spotlight, and flagging one clears the
     previous one.
-  - Changing a published event's slug changes its address. There are no automatic
-    redirects yet (follow-up).
+  - Changing a published event's slug or category changes its address. The old address
+    redirects permanently (D-28).
 - **Categories:** the 8 categories are fixed; their copy, cover and SEO are editable and
   always live.
 - **Gallery:** new items start as drafts. A linked event sets the item's filter.
@@ -335,7 +336,7 @@ to `events/corporate.png`, which is already there.
   browser checks these before uploading.
 - **Picker:** the media picker lets you upload new files or reuse anything in the
   library, including the legacy photos.
-- **Follow-up:** removing files from the library (and from Cloudinary) isn't built yet.
+- **Follow-up:** removing files from the library (and from Cloudinary) isn't built yet. See **F-1**.
 
 ### D-26 ✅ Rich text and SEO output
 - **Markdown:** event stories are Markdown, rendered with `react-markdown`.
@@ -360,6 +361,76 @@ to `events/corporate.png`, which is already there.
   the CMS never reached image search. Each image now carries its alt text.
 
 ---
+
+## Safe editing and media deletion (Phase 4.1)
+
+Built from the F-1 and F-2 designs the owner asked for on 2026-12-10.
+
+### D-28 ✅ Pending changes, history and undo for live events (F-2)
+- **Snapshot:** `src/db/event-snapshot.ts` defines one versioned JSON document: the
+  event's fields, its ordered media (asset id, caption, alt text) and its SEO. It is
+  validated with zod in `src/lib/admin/event-content.ts`. Pending changes and history
+  both store it.
+- **Draft events** (never public) are edited directly, as before.
+- **Published events:**
+  - **Save without publishing:** form and media edits go to `event_drafts` (one row
+    per event). The live page doesn't change, and the editor shows a "pending changes"
+    notice.
+  - **Preview** renders the pending version, at its new address if that changed.
+  - **Publish changes:** checks the snapshot, then applies it to the live tables in one
+    transaction, records a revision, deletes the draft and refreshes the public cache.
+  - **Discard changes:** deletes the draft.
+  - **Unpublish:** folds any pending changes into the event and hides it.
+- **History** (`event_revisions`): each time content goes live, the event keeps a
+  record of it, up to its newest 30.
+  - Events published before this phase have no history yet. Their current live version
+    is recorded just before their first "Publish changes", so that publish can be undone.
+  - **Restore** loads an old version into pending changes, to review before publishing.
+    For a hidden event it replaces the content directly. Publishing a restored version
+    records it as a "restore", so the restore can be undone too.
+  - **Undo last publish** puts the previous version back on the live page at once. It
+    asks you to publish or discard any pending changes first.
+  - Files deleted from the library since a version was saved are left out, and the
+    message says how many.
+- **Old addresses** (`event_slug_redirects`):
+  - When a publish changes an event's slug or category, the previous address is
+    recorded. Visiting it gives a 308 to the current address, while the event is
+    published. Once it's hidden, the old address returns 404.
+  - The new address never keeps a redirect row of its own, and redirects always point
+    at the event's current address, so there are no chains.
+  - This closes the D-24 follow-up.
+- **Checks before saving or going live:**
+  - The slug must not clash with another event in the category.
+  - Only a wedding event can be the spotlight.
+  - Publishing needs a cover.
+  - Publishing also fails if any referenced file has since been deleted. Pending
+    changes have no foreign keys, so this check covers them.
+
+### D-29 ✅ Safe media deletion (F-1)
+- **Media section** in the studio: every file in the library, with filters (all,
+  images, videos, unused), its size and where it's used, with links. "Delete" is
+  disabled while a file is in use. "Delete unused on this page" removes several unused
+  files at once, after confirmation.
+- **What counts as in use** (`getMediaUsage` in `src/lib/admin/media-library.ts`):
+  - event covers, event media, category covers, gallery items and share images;
+  - pending event changes;
+  - files used by the code-managed pages. `npm run assets:refs` writes these to
+    `src/content/asset-references.generated.ts`; it runs before every `dev` and `build`.
+
+  Saved versions (history) don't count.
+- **Database guard:** migration `0001` changes the cover and share-image foreign keys
+  to `RESTRICT`. Together with the existing `RESTRICT` on event media and gallery items,
+  the database refuses to delete a linked file even if the app check were missed.
+- **Order of deletion:**
+  1. In one transaction: lock the asset row (`FOR UPDATE`), re-check its usage, then
+     delete the row.
+  2. After the commit, Cloudinary `destroy` with `invalidate: true`, which also purges
+     the CDN copies. "Not found" counts as done.
+
+  If the Cloudinary step fails, the file is recorded in `media_deletion_failures`, and
+  the Media page shows a "Retry Cloudinary cleanup" button. Such a failure can only
+  leave an unused file in Cloudinary; it never breaks a page.
+- **No recycle bin:** confirmation plus the in-use check are enough for one owner.
 
 ## Open items for the owner
 1. Real contact details: address, office hours, map embed, and the email to use (D-14).
