@@ -39,6 +39,17 @@ legacy/           The original HTML site
    ```
 5. **Run:** `npm run dev`
 
+## Admin portal (Memorica Studio)
+- **Address:** `https://<your-site>/<ADMIN_PATH>`. It is linked from nowhere, and every
+  other admin-looking URL returns 404. Keep `ADMIN_PATH` private, like a password.
+- **Production:** set `ADMIN_PATH` and `IP_HASH_SECRET` in the Vercel project's
+  environment variables. If either is missing or invalid, the portal is unreachable.
+- **Changing the address:** change `ADMIN_PATH` and redeploy. Existing sessions end,
+  because the cookie is scoped to the old path.
+- **Locked out or forgotten password:** set `OWNER_PASSWORD` temporarily, run
+  `npm run admin:create-owner -- --reset`, then remove it again. This also signs out
+  every device.
+
 ## Changing the schema
 Edit `src/db/schema.ts`, then:
 ```bash

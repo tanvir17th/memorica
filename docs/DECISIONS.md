@@ -237,6 +237,63 @@ to `events/corporate.png`, which is already there.
 - **Legacy URLs:** the old `.html` addresses redirect with an explicit **301**
   (Next's `permanent` option would send 308).
 
+## Admin portal (Phase 3)
+
+### D-23 ✅ How the hidden portal works (implements D-16)
+- **Routing:** `src/proxy.ts` rewrites `/<ADMIN_PATH>/…` to the internal route
+  `src/app/(admin)/admin-internal`. Requesting `/admin-internal/…` directly returns the
+  site's normal 404. So do `/admin`, `/login`, `/dashboard` and similar paths, because
+  they don't exist.
+- **Response headers:** every admin response carries
+  `X-Robots-Tag: noindex, nofollow, noarchive`, `Cache-Control: private, no-store`,
+  `Referrer-Policy: no-referrer` (so the secret path never leaks to Cloudinary or other
+  sites in the Referer header), and `X-Frame-Options: DENY` with
+  `frame-ancestors 'none'`. Admin pages also carry a `noindex, nofollow` robots meta tag.
+- **Signed-out visitors:**
+  - **Pages:** a signed-out visitor who knows the secret path is sent to its sign-in
+    page. The secret path is the gate, so returning 404 there would only confuse the
+    owner after a timeout.
+  - **Server Functions:** they can be called by POSTing to any route, so each one
+    checks the session itself and answers `notFound()` without one.
+- **Redirect status:**
+  - **No session cookie:** the proxy returns a real **307** to sign-in. This is only a
+    quick check for whether a cookie exists; it doesn't look the session up.
+  - **Expired or revoked cookie:** the page check fails and Next sends the redirect
+    inside a 200 response, because the static shell has already been sent. Tests
+    confirm that response contains no admin data.
+- **Session cookie:**
+  - Named `__Secure-memorica_admin`, with `HttpOnly`, `Secure` and `SameSite=Strict`.
+  - Its path is scoped to `/<ADMIN_PATH>`, so it is never sent with public-site
+    requests.
+  - It holds a 256-bit random token; only the token's SHA-256 is stored.
+- **Session lifetime:** sessions end after **2 h without activity** or **12 h** after
+  sign-in. `last_seen_at` is written at most once a minute. Expired sessions are purged
+  on each successful sign-in.
+- **Rate limiting:**
+  - It counts failures since the last success within one hour.
+  - **Per IP hash:** 5 free failures, then a wait of 30 s × 2ⁿ, capped at 1 h.
+  - **Per email:** 10 free failures, capped at 15 min. The cap is shorter so that an
+    attacker cannot lock the owner out for long.
+  - Blocked attempts are not recorded, so waiting a lockout out always works.
+  - Sign-in attempts are deleted after 30 days.
+- **Sign-in responses:**
+  - Unknown email and wrong password get the same message, and both are checked
+    against a bcrypt hash, so response timing doesn't reveal which accounts exist.
+  - Email matching is case-insensitive.
+- **Client IP:** taken from `x-forwarded-for`, which Vercel overwrites, so clients
+  can't spoof it. Behind any other host this needs revisiting.
+- **Account page:**
+  - Change password: requires the current password; at least 12 characters.
+    Changing it signs out other devices.
+  - Lists signed-in devices and has a "Sign out all other devices" button.
+  - Times are shown in `Asia/Dhaka`.
+- **Phase 3 scope:** Phase 3 delivers the secured shell only. Events, Gallery, SEO
+  and Inquiries are listed in the navigation as "Soon". The editors come in Phase 4
+  (CMS) and Phase 5 (inquiries).
+- **How it was tested:** against a throwaway local Postgres with a test owner, so
+  Neon is never touched. The tests cover hidden routes, headers, the rate limit, cookie
+  attributes, revocation, password change and forged cookies.
+
 ---
 
 ## Open items for the owner
