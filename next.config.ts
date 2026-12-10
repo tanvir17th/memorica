@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 /** Legacy static URLs → clean routes (D-11). Permanent = 308, treated as 301 by crawlers. */
 const legacyPages: Record<string, string> = {
@@ -24,6 +25,9 @@ const nextConfig: NextConfig = {
   images: {
     loader: "custom",
     loaderFile: "./src/lib/cloudinary-loader.ts",
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
   async redirects() {
     return Object.entries(legacyPages).map(([source, destination]) => ({

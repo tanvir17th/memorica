@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_INTERNAL_SEGMENT, SESSION_COOKIE } from "@/lib/admin/paths";
 import { adminEnv } from "@/lib/env";
+import { CONTENT_SECURITY_POLICY } from "@/lib/security-headers";
 
 /**
  * Hidden admin portal (FR-10, D-16).
@@ -28,7 +29,7 @@ function privateHeaders(res: NextResponse) {
   res.headers.set("Cache-Control", "private, no-store");
   res.headers.set("Referrer-Policy", "no-referrer");
   res.headers.set("X-Frame-Options", "DENY");
-  res.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  res.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   return res;
 }
 
