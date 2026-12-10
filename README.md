@@ -92,6 +92,13 @@ well, set up [Resend](https://resend.com):
 
 Replying to a notification email answers the visitor directly.
 
+## Search engines
+- `/sitemap.xml` and `/robots.txt` are generated automatically from published content.
+  Use **Hide from search engines** in an item's SEO section to keep it out.
+- Set `NEXT_PUBLIC_SITE_URL` to the real domain in production: every absolute URL
+  (sitemap, canonical links, share cards and structured data) uses it.
+- After launch, submit `https://<domain>/sitemap.xml` in Google Search Console.
+
 ## Changing the schema
 Edit `src/db/schema.ts`, then:
 ```bash

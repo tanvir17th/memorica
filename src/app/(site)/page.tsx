@@ -11,6 +11,7 @@ import { PillLink } from "@/components/ui/cta";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Marquee } from "@/components/ui/marquee";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { faqPage, JsonLd, organization, website } from "@/lib/structured-data";
 import { faqs, heroAvatars, heroSlides, homeStats, journeyPhotos, milestones, testimonials, whyMemorica } from "@/content/company";
 import { homeServiceTiles } from "@/content/services";
 import { getCategories, getSeo } from "@/lib/data/public";
@@ -41,6 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd graph={[organization(), website(), faqPage(faqs)]} />
       {/* HERO */}
       <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
         <HeroSlideshow slides={heroSlides} />

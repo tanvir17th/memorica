@@ -7,6 +7,7 @@ import { CtaPanel } from "@/components/ui/cta";
 import { Icon } from "@/components/ui/icon";
 import { getEvent, getEventRedirect, getPublishedEventParams, getSeo } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
+import { breadcrumbs, eventArticle, JsonLd } from "@/lib/structured-data";
 import { Markdown } from "@/components/ui/markdown";
 import { formatDate } from "@/lib/format";
 
@@ -48,8 +49,20 @@ export default async function EventPage({ params }: PageProps<"/events/[category
   const { category, slug } = await params;
   const event = await findEvent(category, slug);
 
+  const path = `/events/${event.categorySlug}/${event.slug}`;
   return (
     <article>
+      <JsonLd
+        graph={[
+          eventArticle(event),
+          breadcrumbs([
+            { name: "Home", path: "/" },
+            { name: "Events", path: "/events" },
+            { name: event.categoryName, path: `/events/${event.categorySlug}` },
+            { name: event.title, path },
+          ]),
+        ]}
+      />
       <header className="relative flex min-h-[420px] items-end overflow-hidden bg-brand-plum">
         {event.cover && <CloudImage source={event.cover} alt="" fill priority sizes="100vw" className="object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />

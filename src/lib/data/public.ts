@@ -424,3 +424,40 @@ export async function getSeo(target: SeoTarget): Promise<Seo | null> {
     noIndex: seo.noIndex,
   };
 }
+
+// ─── Sitemap (FR-12) ─────────────────────────────────────────────────────────
+
+export interface SitemapData {
+  /** Static pages marked "hide from search engines" in the CMS. */
+  hiddenPages: StaticPageKey[];
+  categories: { slug: string; updatedAt: string; hidden: boolean }[];
+  events: { category: string; slug: string; updatedAt: string; hidden: boolean }[];
+}
+
+/** Everything the sitemap lists, published content only (never preview). */
+export async function getSitemapData(): Promise<SitemapData> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.events, TAGS.categories, TAGS.seo);
+
+  const [pages, categories, events] = await Promise.all([
+    db.select({ key: pageSeo.pageKey }).from(pageSeo).where(and(eq(pageSeo.noIndex, true), sql`${pageSeo.pageKey} IS NOT NULL`)),
+    db
+      .select({ slug: eventCategories.slug, updatedAt: eventCategories.updatedAt, hidden: sql<boolean>`coalesce(${pageSeo.noIndex}, false)` })
+      .from(eventCategories)
+      .leftJoin(pageSeo, eq(pageSeo.categoryId, eventCategories.id))
+      .orderBy(asc(eventCategories.displayOrder)),
+    db
+      .select({ category: eventCategories.slug, slug: eventCards.slug, updatedAt: eventCards.updatedAt, hidden: sql<boolean>`coalesce(${pageSeo.noIndex}, false)` })
+      .from(eventCards)
+      .innerJoin(eventCategories, eq(eventCards.categoryId, eventCategories.id))
+      .leftJoin(pageSeo, eq(pageSeo.eventCardId, eventCards.id))
+      .where(published)
+      .orderBy(desc(eventCards.updatedAt)),
+  ]);
+  return {
+    hiddenPages: pages.flatMap((p) => (p.key ? [p.key as StaticPageKey] : [])),
+    categories: categories.map((c) => ({ ...c, updatedAt: c.updatedAt.toISOString() })),
+    events: events.map((e) => ({ ...e, updatedAt: e.updatedAt.toISOString() })),
+  };
+}

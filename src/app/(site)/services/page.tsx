@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Marquee } from "@/components/ui/marquee";
 import { PageHero, SectionHeading } from "@/components/ui/section-heading";
 import { services } from "@/content/services";
+import { JsonLd, serviceList } from "@/lib/structured-data";
 import { getSeo } from "@/lib/data/public";
 import type { ContentImage } from "@/lib/legacy-assets";
 import Link from "next/link";
@@ -22,6 +23,7 @@ export default async function ServicesPage() {
 
   return (
     <>
+      <JsonLd graph={[serviceList(services)]} />
       {/* D-14: the legacy hero wrongly read "Our Journey: A Path to…" */}
       <PageHero
         title="Services Crafted Around You"

@@ -491,6 +491,52 @@ nothing from Cloudflare. Instead:
   - **Delete permanently**, for when someone asks for their data to be removed.
 - **Privacy:** the IP address is stored only as an HMAC hash (D-17).
 
+## Search engines (Phase 6)
+
+### D-33 ✅ sitemap.xml and robots.txt
+- **`/sitemap.xml`** (`src/app/sitemap.ts`) is built from the database. It lists:
+  - the 7 public pages;
+  - the 8 category pages;
+  - every published event, with its last-modified date.
+
+  It leaves out:
+  - anything marked "Hide from search engines" in the CMS;
+  - drafts;
+  - the Privacy and Terms pages, which stay `noindex` until their real text exists.
+
+  It uses the same cache tags as the pages, so publishing, hiding or deleting an event
+  updates it at once.
+- **`/robots.txt`:** in production it allows everything and points to the sitemap. Vercel
+  preview deployments send `Disallow: /`, so test builds are never indexed.
+- **The admin portal is deliberately not in `robots.txt`.** A `Disallow` line would publish
+  its secret address to anyone who reads the file. It is kept out of search engines by
+  `noindex` meta tags and `X-Robots-Tag` headers instead (D-16). This differs from the
+  SRS's FR-10 suggestion, for that reason.
+- **Absolute URLs** (sitemap, canonical, Open Graph, JSON-LD) come from
+  `NEXT_PUBLIC_SITE_URL`. It must be set to the real domain in Vercel (Phase 7).
+
+### D-34 ✅ Structured data (JSON-LD)
+- **Format:** one `<script type="application/ld+json">` with an `@graph` per page,
+  built in `src/lib/structured-data.tsx`. `<` is escaped, so CMS text can't break out of
+  the script tag.
+- **Per page:**
+  - **Home:** `Organization` (name, URL, logo, email, phone, founding year, and social
+    profiles and address once they exist), `WebSite` and `FAQPage` for the FAQ shown on
+    the page.
+  - **Event pages:** `Article`, not `Event`. These pages are write-ups of past events,
+    and Google's Event results are meant for upcoming, attendable events; marking a
+    showcase as an Event would be misleading. The Article carries headline, up to 5
+    images, publish and update dates, Memorica as author and publisher, and the
+    location. A `BreadcrumbList` is added too.
+  - **Events and category pages:** `BreadcrumbList`.
+  - **Services:** an `ItemList` of `Service`s offered by the organization.
+- **Not `LocalBusiness`:** it needs a street address, which doesn't exist yet (open item
+  1). Add it then, and `Organization` picks up the address automatically from
+  `siteConfig`.
+- **Google's Rich Results Test** needs a public URL, so it runs after the first
+  deployment (Phase 7). Locally, every page's JSON-LD was parsed and checked against
+  Google's required fields.
+
 ## Open items for the owner
 1. Real contact details: address, office hours, map embed, and the email to use (D-14).
 2. Social profile URLs and client logos.

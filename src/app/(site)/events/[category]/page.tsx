@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { PageHero } from "@/components/ui/section-heading";
 import { getCategories, getCategory, getPublishedEvents, getSeo } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
+import { breadcrumbs, JsonLd } from "@/lib/structured-data";
 
 /**
  * D-18: unknown slugs block on a full render so notFound() can send a real 404 status.
@@ -37,6 +38,7 @@ export default async function CategoryPage({ params }: PageProps<"/events/[categ
 
   return (
     <>
+      <JsonLd graph={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }, { name: category.heading, path: `/events/${category.slug}` }])]} />
       <PageHero
         title={category.heading}
         subtitle="Our portfolio"

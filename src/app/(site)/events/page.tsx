@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { breadcrumbs, JsonLd } from "@/lib/structured-data";
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CloudImage } from "@/components/ui/cloud-image";
@@ -17,6 +18,7 @@ export default async function EventsPage() {
 
   return (
     <>
+      <JsonLd graph={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }])]} />
       <PageHero
         title="From Dreams to Reality"
         subtitle="Events We Craft Just for You"
