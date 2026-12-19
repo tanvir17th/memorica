@@ -1,10 +1,13 @@
-/** npm run db:seed — imports legacy/ into DATABASE_URL (once; later runs are a no-op). */
+/**
+ * npm run db:seed — imports legacy/ into the database (once; later runs are a
+ * no-op). Uses DATABASE_URL_UNPOOLED (direct connection) or else DATABASE_URL.
+ */
 import { config } from "dotenv";
 import { seedDatabase } from "../src/seed/seed";
 
 config({ path: ".env.local", quiet: true });
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL is not set (see .env.example)");
   process.exit(1);

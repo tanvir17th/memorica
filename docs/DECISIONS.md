@@ -75,3 +75,18 @@ Newest entries at the bottom. Reference: `SRS_Dynamic_Upgrade` v2.0 (18 Dec 2026
 - **Database driver:** node-postgres (`pg`) for everything. It works with Neon's pooled connection string, so `@neondatabase/serverless` is no longer needed (it is still listed in package.json until the owner agrees to remove it).
 - **Tests:** the e2e Next server now builds from a freshly migrated and seeded local test database (`<TEST_DATABASE_URL>_e2e`). New Vitest tests change rows in a rolled-back transaction and check the rendered pages: edits, unpublish, trash, reorder, pending ignored, drafts hidden, chapter removal (numbering), settings, and failures on bad data.
 - **Converter:** `scripts/legacy-to-jsx.ts` now refuses to run without `--force`, because it would overwrite the hand-maintained views.
+
+## 2026-12-20: Neon database (production data store)
+
+The owner asked Claude to create the Neon project, set the URL and finish the database setup.
+- **Project:** `memorica` (id `raspy-band-18608525`) in the owner's Neon organization, Free plan. A new project; no existing Neon project was touched (the account had none).
+- **Region:** `aws-ap-southeast-1` (Singapore), the closest Neon region to Bangladesh. The Vercel functions should use the same region (`sin1`) in Sprint 7, so database round trips stay short.
+- **Postgres 16:** the version every DB test and parity test runs on locally. A later major upgrade is a quick dump and restore at this data size.
+- **Database `memorica`, owner role `memorica_owner`, branch `main`.** The app uses the owner role for now; a least-privilege runtime role is a Sprint 5/7 hardening item.
+- **Two URLs** (same names as Vercel's Neon integration): `DATABASE_URL` is the pooled connection the site uses. `DATABASE_URL_UNPOOLED` is the direct connection that `db:up`, `db:seed` and drizzle-kit use (Neon advises against running schema changes through the pooler).
+- **TLS:** both URLs use `sslmode=verify-full` (node-postgres already treats `require` as verify-full, and warns about it) and `channel_binding=require`. Checked: TLS 1.3, certificate verified.
+- **Set up 2026-12-20:** migrations 0000 and 0001 applied, then the seed (20.5 s; same counts as locally: 88 media assets, 54 gallery items, 21 image slots, 194 revisions). A second seed run is a no-op. The audit-log guard refuses UPDATE on Neon.
+- **Verified:** the 8 site pages built from Neon are byte-identical to the pages built from a freshly seeded local database, and the 83 parity tests pass against the Neon build.
+- **Tests never use Neon:** test databases come from `TEST_DATABASE_URL` and must be local (`tests/db/helpers.ts` refuses anything else). `db:down` refuses non-local databases unless `ALLOW_DESTRUCTIVE=1`.
+- **Local work:** `.env.local` keeps the old local URL as a comment; put it back in `DATABASE_URL` to work offline.
+- **Later:** once the site is live, local development should use a Neon branch (or the local database), so local work never writes to live data.

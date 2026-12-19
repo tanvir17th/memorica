@@ -8,9 +8,9 @@ The Memorica website is being moved from a static site to Next.js, Neon Postgres
 
 ## Local setup
 
-1. Copy `.env.example` to `.env.local`, and point `DATABASE_URL` and `TEST_DATABASE_URL` at a **local** Postgres 16.
+1. Copy `.env.example` to `.env.local`. `DATABASE_URL` is the site's database: Neon's pooled URL (with `DATABASE_URL_UNPOOLED` set to Neon's direct URL for migrations and the seed), or a local Postgres 16. `TEST_DATABASE_URL` must always be a **local** Postgres: tests create and drop databases there.
 2. `npm install`
-3. `npm run db:up` applies the migrations; `npm run db:status` shows what is applied.
+3. `npm run db:up` applies the migrations; `npm run db:status` shows what is applied. Both use `DATABASE_URL_UNPOOLED` when it is set.
 4. `npm run db:seed` imports everything from `legacy/`. It runs once; later runs do nothing.
 5. `npm test` runs the test suite. Each test file creates its own `*_test_*` database. `tests/db/pages.test.tsx` changes content in a rolled-back transaction and checks the rendered pages follow it.
 

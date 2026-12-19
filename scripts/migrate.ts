@@ -1,6 +1,7 @@
 /**
  * npm run db:up | db:down [-- --steps N | --all] | db:status
- * Uses DATABASE_URL from .env.local. Values are never printed.
+ * Uses DATABASE_URL_UNPOOLED (Neon's direct connection, recommended for
+ * schema changes) or else DATABASE_URL, from .env.local. Values are never printed.
  */
 import { config } from "dotenv";
 import { migrateDown, migrateUp, migrationStatus } from "../src/db/migrator";
@@ -8,7 +9,7 @@ import { migrateDown, migrateUp, migrationStatus } from "../src/db/migrator";
 config({ path: ".env.local", quiet: true });
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set (see .env.example)");
   const [cmd, ...rest] = process.argv.slice(2);
 
