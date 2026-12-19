@@ -12,3 +12,7 @@ next-env.d.ts
 .vercel
 test-results/
 playwright-report/
+
+# copied from legacy/ and node_modules by scripts/sync-assets.ts
+/public/assets/img/
+/public/assets/vendor/

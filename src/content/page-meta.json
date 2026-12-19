@@ -1,0 +1,42 @@
+{
+  "404": {
+    "title": "Page not found | Memorica",
+    "description": "This page could not be found.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "index": {
+    "title": "Memorica — Event Management & Social Media Marketing | Kushtia",
+    "description": "Memorica is your one-stop studio for unforgettable events and stronger brands — weddings, corporate, festive, academic, private and more, plus full-service social media marketing.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "events": {
+    "title": "Events We Cover | Memorica",
+    "description": "Eight chapters of events — wedding, corporate, festive, academic, charity, government, private and virtual — each planned with its own strategy by Memorica.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "services": {
+    "title": "Services | Social Media Marketing & Event Management | Memorica",
+    "description": "Two key services, one creative studio — social media marketing and end-to-end event planning & management by Memorica, Kushtia.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "gallery": {
+    "title": "Gallery — Photos, Reels & Films | Memorica",
+    "description": "Selected photographs, reels and films from weddings, holuds, ceremonies, birthdays, academic events and brand launches by Memorica.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "journey": {
+    "title": "Our Journey | Memorica",
+    "description": "How Memorica began — the story written by Anindya Saha, and the first moves that shaped us: our first wedding, corporate, festive, academic and private events.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "about": {
+    "title": "About Us | Memorica",
+    "description": "Memorica provides end-to-end event planning, management and promotional solutions for individuals, organizations and businesses. Meet our vision, values and team.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  },
+  "contact": {
+    "title": "Contact & Book a Consultation | Memorica",
+    "description": "Book a free consultation with Memorica — event management and social media marketing studio at 10, RCRC Road, Courtpara, Kushtia.",
+    "ogImage": "assets/img/wedding/couple-stage.webp"
+  }
+}
