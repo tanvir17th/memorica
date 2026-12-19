@@ -1,0 +1,44 @@
+{
+  "name": "memorica",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:up": "tsx scripts/migrate.ts up",
+    "db:down": "tsx scripts/migrate.ts down",
+    "db:status": "tsx scripts/migrate.ts status",
+    "db:seed": "tsx scripts/seed.ts",
+    "test": "vitest run",
+    "test:db": "vitest run tests/db"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

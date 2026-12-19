@@ -1,0 +1,49 @@
+# Decision log
+
+Newest entries at the bottom. Reference: `SRS_Dynamic_Upgrade` v2.0 (18 Dec 2026). `SRS_AsIs.docx` was not available; the code in `legacy/` is the as-is baseline.
+
+## 2026-12-20: Sprint 0 (approved by the owner)
+
+**Ground rules**
+- No change to the public UI or UX. If any recommendation would change how a page looks, it is flagged to the owner *before* it is implemented.
+- New cloud resources only: a **new** Neon database or project and a **new** Vercel project. Nothing from the earlier attempt (old Vercel project, old Neon database) is dropped or reused.
+- **Cloudinary:** reuse the owner's existing account. Everything goes under a dedicated `memorica/` folder, and existing assets are never touched.
+- `legacy/` stays untouched as the visual reference for regression tests and as the rollback copy.
+
+**Open questions from the SRS (§8.3)**
+
+| ID | Decision |
+|---|---|
+| OQ-101 | No event detail pages for now (they would be new public UI). The data model supports them. |
+| OQ-102 | Option C: Next.js (App Router) on Vercel, Neon Postgres, Cloudinary. |
+| OQ-103 | Secret admin path from the `ADMIN_PATH` env variable, rewritten internally. The internal route returns 404 when opened directly. No IP allowlist. |
+| OQ-104 | MFA is mandatory for all admins. Editors may publish, and every publish is audited. |
+| OQ-105 | Cloudinary for reels and short films. Long films go to a paid plan or YouTube unlisted, depending on file sizes (pending: the owner sends the Drive files before Sprint 4). |
+| OQ-106 | Images up to 25 MB and 12,000 px. Video limits follow the Cloudinary plan. Alert at 80 % of quota. |
+| OQ-107 | 30-day trash, 1-year audit retention. |
+| OQ-108 | Dynamic home sections: hero slides, highlights, reviews, stats. |
+| OQ-109 | Consent is recorded per asset (`consent_recorded_at`, `consent_note`). Images flagged `shows_minor` can't be published without it. |
+| OQ-110 | No scheduled publishing in phase 1. Daily jobs only: trash purge and integrity scan. |
+| OQ-111 | Canonical host: `https://memorica.events` without `www`, pending the owner's confirmation before Sprint 4. |
+| OQ-112 | The contact form moves to our backend in Sprint 6. |
+
+**Other decisions**
+- **D-1 URLs:** the existing `*.html` URLs stay canonical, and `/index.html` redirects 301 to `/`. `site.js` stays unchanged.
+- **D-2 Editable content:** every list-like piece of content is editable. Headings with design markup (`<em>`, `data-split`) stay in the templates.
+- **D-3 Unused images:** the 7 unused images are imported into the media library, unattached. Brand files (logo, feather, favicon) stay static files.
+- **ORM: Drizzle.** Schema in TypeScript, plain SQL migrations, a light serverless driver. Down migrations are hand-written in `drizzle/down/` and tested.
+- **Auth: Better Auth**, with the Drizzle adapter, the twoFactor plugin, sign-up disabled and argon2id configured in Sprint 5.
+- **SEO-113 vs the no-UI-change rule:** the 2.3 s preloader stays, so the performance bar is "no worse than legacy" rather than LCP ≤ 2.5 s.
+- **Video player:** replacing the Drive iframes changes the player controls *inside* the lightbox. The frame size and position stay the same. The owner accepted this by asking for Drive to be replaced.
+
+## 2026-12-20: Sprint 1 (database)
+
+- **Publishing model:** typed live columns, a `pending` jsonb for unpublished edits, and a single generic `revisions` table of JSON snapshots plus `media_ids`. This replaces the SRS's per-entity `event_revisions` and `published_revision_id`. It is simpler, works for every content type, and still meets BR-102, BR-105, BR-113 and BR-114.
+- **No `media_variants` table:** Cloudinary builds variants from the URL (BR-111). Legacy `xl/` files are kept in `media_assets.legacy_variants` until Sprint 4.
+- **Per-placement `alt` columns:** the static site uses different alt text for the same file on different pages. See [ERD.md](ERD.md).
+- **Derived labels:** chapter numbers, "No. 01 · Pawn — The Opening Move", "Chapter 01 · Wedding", "Queen · Chapter 05", "Eight", gallery tab counts and "10 services" are computed from the data, not stored. The seed checks every one against the legacy text.
+- **Seed events:** the five "first moves" on the journey page become the first five portfolio `events` (published), linked to their journey entries.
+- **Audit log:** append-only, enforced by a trigger. UPDATE and TRUNCATE are always refused. DELETE is allowed only for entries older than 365 days (retention).
+- **Migration safety:** the runner records a checksum for every applied file and refuses to run if a file changed afterwards. `down` refuses non-local databases unless `ALLOW_DESTRUCTIVE=1` is set.
+- **Seed safety:** the seed runs once, in one transaction. A `site_settings.seed` marker makes later runs a no-op, and it refuses to touch a database that has content without the marker.
+- **Better Auth schema:** generated with `@better-auth/cli` 1.4 (deprecated) while the library is 1.7. The schema is to be re-verified in Sprint 5, adding a migration if the library expects more columns.

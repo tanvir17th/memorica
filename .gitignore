@@ -1,1 +1,14 @@
 .DS_Store
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+# local env files (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+.vercel
+test-results/
+playwright-report/
