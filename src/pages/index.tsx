@@ -1,5 +1,7 @@
 import HomeView from "@/views/home";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import type { PageProps } from "@/data/pages";
+import { staticPropsFor } from "@/data/static-props";
 
 /**
  * No Next.js runtime on public pages: plain HTML plus the legacy scripts.
@@ -8,14 +10,12 @@ import { SiteLayout } from "@/components/site/SiteLayout";
  */
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export function getStaticProps() {
-  return { props: { bodyClass: "page-home" } };
-}
+export const getStaticProps = staticPropsFor("index", "page-home");
 
-export default function Page() {
+export default function Page(props: PageProps<"index">) {
   return (
-    <SiteLayout page="index" active="index">
-      <HomeView />
+    <SiteLayout site={props.site} active="index">
+      <HomeView {...props} />
     </SiteLayout>
   );
 }

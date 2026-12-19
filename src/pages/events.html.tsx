@@ -1,5 +1,7 @@
 import EventsView from "@/views/events";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import type { PageProps } from "@/data/pages";
+import { staticPropsFor } from "@/data/static-props";
 
 /**
  * No Next.js runtime on public pages: plain HTML plus the legacy scripts.
@@ -8,14 +10,12 @@ import { SiteLayout } from "@/components/site/SiteLayout";
  */
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export function getStaticProps() {
-  return { props: { bodyClass: "page-events" } };
-}
+export const getStaticProps = staticPropsFor("events", "page-events");
 
-export default function Page() {
+export default function Page(props: PageProps<"events">) {
   return (
-    <SiteLayout page="events" active="events">
-      <EventsView />
+    <SiteLayout site={props.site} active="events">
+      <EventsView {...props} />
     </SiteLayout>
   );
 }

@@ -12,19 +12,20 @@ The Memorica website is being moved from a static site to Next.js, Neon Postgres
 2. `npm install`
 3. `npm run db:up` applies the migrations; `npm run db:status` shows what is applied.
 4. `npm run db:seed` imports everything from `legacy/`. It runs once; later runs do nothing.
-5. `npm test` runs the test suite. Each test file creates its own `*_test_*` database.
+5. `npm test` runs the test suite. Each test file creates its own `*_test_*` database. `tests/db/pages.test.tsx` changes content in a rolled-back transaction and checks the rendered pages follow it.
 
 `npm run db:down` reverts the latest migration (`-- --all` reverts all of them). It refuses non-local databases.
 
 ## Running the site
 
+- Pages are built from the database in `DATABASE_URL` (run `db:up` and `db:seed` first). Loaders are in `src/data/`, content schemas in `src/db/content.ts`.
 - `npm run dev` serves the Next.js site on http://localhost:3000. Before it starts, `sync-assets` copies images and the GSAP/Lenis files from `legacy/` and `node_modules` into `public/` (those folders are gitignored).
 - `npm run build && npm start` runs the production build. Public pages send no Next.js JavaScript, only the four legacy scripts.
-- The page markup in `src/views/` and `src/components/site/chrome.tsx` was generated from `legacy/*.html` by `npx tsx scripts/legacy-to-jsx.ts`. Sprint 3 replaces the hard-coded lists with database reads, so don't re-run the converter after that.
+- The page markup in `src/views/` and `src/components/site/chrome.tsx` was first generated from `legacy/*.html` by `scripts/legacy-to-jsx.ts`. It is maintained by hand now, and the converter refuses to run without `--force`.
 
 ## End-to-end tests
 
-`npx playwright install chromium` once, then `npm run test:e2e`. Playwright starts two servers: `legacy/` on port 4401 and a fresh production build on port 4402. Then it compares them:
+`npx playwright install chromium` once, then `npm run test:e2e`. Playwright starts two servers: `legacy/` on port 4401, and on port 4402 a production build made from a freshly migrated and seeded local test database (`<TEST_DATABASE_URL>_e2e`, see `tests/e2e/next-server.ts`). Then it compares them:
 
 - `parity-dom`: with JavaScript off, the status code, `<head>`, body markup and visible text must match the legacy page.
 - `parity-visual`: screenshots at mobile (375), tablet (768) and desktop (1440). For each it takes a full page with reduced motion and the first screen with animations running, and fails above 0.05 % differing pixels. On failure, the legacy, next and diff PNGs are written to `test-results/visual/`.

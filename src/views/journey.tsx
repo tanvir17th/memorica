@@ -1,16 +1,18 @@
 /**
  * Page content: journey.html
- * Ported from legacy/journey.html by scripts/legacy-to-jsx.ts (Sprint 2). Markup must stay identical
- * to the legacy site; the parity tests in tests/e2e compare them.
+ * Ported from legacy/journey.html by scripts/legacy-to-jsx.ts (Sprint 2); milestones come from the
+ * database since Sprint 3. Markup must stay identical to the legacy site; the parity tests in
+ * tests/e2e compare them.
  */
-export default function JourneyView() {
+import type { PageProps } from "@/data/pages";
+import { PageHeroMedia, WideImg } from "@/components/site/blocks";
+
+export default function JourneyView(p: PageProps<"journey">) {
   return (
     <>
     <main id="main">
       <section className="page-hero">
-        <div className="page-hero-media" aria-hidden="true">
-          <img src="assets/img/catalogue/grand-opening.webp" srcSet="assets/img/catalogue/grand-opening.webp 1600w, assets/img/xl/grand-opening.webp 2180w" sizes="100vw" alt="" fetchPriority="high" />
-        </div>
+        <PageHeroMedia img={p.slots.hero} />
         <div className="container page-hero-content">
           <p className="crumb" data-reveal=""><a href="index.html">Home</a><span>/</span>Our Journey</p>
           <p className="eyebrow" data-reveal="">The Studio · Our Journey</p>
@@ -27,7 +29,7 @@ export default function JourneyView() {
         <div className="container story">
           <aside className="story-aside">
             <figure className="media frame ratio-team" data-reveal="media">
-              <img src="assets/img/catalogue/opening-team.webp" alt="The Memorica team on opening day" loading="lazy" />
+              <img src={p.slots.story.src} alt={p.slots.story.alt} loading="lazy" />
             </figure>
             <p className="muted" style={{ "fontSize": "13px", "letterSpacing": ".2em", "textTransform": "uppercase" }} data-reveal="">
               Opening day · The team
@@ -81,119 +83,44 @@ export default function JourneyView() {
           </div>
           <div className="firsts">
             <div className="firsts-line"><span data-scrub-y="" /></div>
-            <article className="first" style={{ "--accent": "#e8939b" }}>
-              <figure className="media first-media frame" data-reveal="media">
-                <img src="assets/img/wedding/couple-stage.webp" alt="Imrose and Farsad on their wedding stage" loading="lazy" />
-              </figure>
-              <span className="first-node" aria-hidden="true">♙︎</span>
-              <div>
-                <p className="first-kicker" data-reveal="">First Wedding · The Opening Move</p>
-                <h3 data-split="">{"Imrose & Farsad"}</h3>
-                <p data-reveal="">
-                  Our first wedding set the standard for everything after it. Mehendi artist, wedding hall, décor, photography and cinematography — arranged exactly as the bride imagined, and within her budget.
-                </p>
-                <div className="tag-row" data-reveal="">
-                  <span>Mehendi</span>
-                  <span>Décor</span>
-                  <span>Photography</span>
-                  <span>Wedding film</span>
+            {p.firsts.map((f, i) => (
+              <article className="first" style={{ "--accent": f.chapter.accent }} key={i}>
+                {f.img ? (
+                  <figure className="media first-media frame" data-reveal="media">
+                    <img src={f.img.src} alt={f.img.alt} loading="lazy" />
+                  </figure>
+                ) : null}
+                <span className="first-node" aria-hidden="true">{f.chapter.pieceGlyph}</span>
+                <div>
+                  <p className="first-kicker" data-reveal="">{f.kicker}</p>
+                  <h3 data-split="">{f.title}</h3>
+                  <p data-reveal="">{f.body}</p>
+                  <div className="tag-row" data-reveal="">
+                    {f.tags.map((t, j) => <span key={j}>{t}</span>)}
+                  </div>
                 </div>
-              </div>
-            </article>
-            <article className="first" style={{ "--accent": "#7fa8d9" }}>
-              <figure className="media first-media frame" data-reveal="media">
-                <img src="assets/img/brand/handover.webp" alt="A customer receiving a bag at the Sailor store launch" loading="lazy" />
-              </figure>
-              <span className="first-node" aria-hidden="true">♘︎</span>
-              <div>
-                <p className="first-kicker" data-reveal="">First Corporate · The Strategic Leap</p>
-                <h3 data-split="">A launch for Sailor</h3>
-                <p data-reveal="">
-                  Our first brand event brought both of our services together: managing the launch on the floor, and creating the product shoots and customer moments that carried it across social media.
-                </p>
-                <div className="tag-row" data-reveal=""><span>Launch event</span><span>Product shoot</span><span>Social content</span></div>
-              </div>
-            </article>
-            <article className="first" style={{ "--accent": "#f2a65a" }}>
-              <figure className="media first-media frame" data-reveal="media">
-                <img src="assets/img/catalogue/festive-kites.webp" alt="The entrance gate of Ghuri Utsob kite festival" loading="lazy" />
-              </figure>
-              <span className="first-node" aria-hidden="true">♗︎</span>
-              <div>
-                <p className="first-kicker" data-reveal="">First Festive · The Celebration of Colors</p>
-                <h3 data-split="">Ghuri Utsob</h3>
-                <p data-reveal="">
-                  A kite festival under the open sky — our first celebration with the wider community, where the Memorica name flew alongside hundreds of kites.
-                </p>
-                <div className="tag-row" data-reveal="">
-                  <span>Community festival</span>
-                  <span>Branding</span>
-                  <span>Crowd management</span>
-                </div>
-              </div>
-            </article>
-            <article className="first" style={{ "--accent": "#a99be0" }}>
-              <figure className="media first-media frame" data-reveal="media">
-                <img src="assets/img/academic/award.webp" alt="Award presentation at Civic Spark" loading="lazy" />
-              </figure>
-              <span className="first-node" aria-hidden="true">♖︎</span>
-              <div>
-                <p className="first-kicker" data-reveal="">First Academic · The Foundation of Growth</p>
-                <h3 data-split="">Civic Spark</h3>
-                <p data-reveal="">
-                  With the Future Leaders Assembly, we stepped into academic events as media partner — covering the sessions, the awards and the young leaders, and producing a documentary film.
-                </p>
-                <div className="tag-row" data-reveal=""><span>Media partner</span><span>Award ceremony</span><span>Documentary</span></div>
-              </div>
-            </article>
-            <article className="first" style={{ "--accent": "#ef8566" }}>
-              <figure className="media first-media frame" data-reveal="media">
-                <img src="assets/img/birthday/kiss.webp" alt="Parents kissing their daughter on her birthday" loading="lazy" />
-              </figure>
-              <span className="first-node" aria-hidden="true">♗︎</span>
-              <div>
-                <p className="first-kicker" data-reveal="">First Private · The Personal Masterpiece</p>
-                <h3 data-split="">A first birthday</h3>
-                <p data-reveal="">
-                  A little princess, a balloon-framed backdrop, a themed cake and a family that got to simply enjoy the day. Our first private celebration — and a reminder of why we do this.
-                </p>
-                <div className="tag-row" data-reveal="">
-                  <span>{"Theme & décor"}</span>
-                  <span>Family portraits</span>
-                  <span>Birthday reel</span>
-                </div>
-              </div>
-            </article>
+              </article>
+            ))}
           </div>
           <div className="section-head center" style={{ "margin": "clamp(100px,12vw,180px) 0 0" }}>
             <p className="eyebrow center" data-reveal="">The Rest Is Yet to Achieve</p>
             <h2 className="display-l" data-split="">{"The "}<em>next moves</em>{" on our board."}</h2>
           </div>
           <div className="next-moves" data-stagger=".12">
-            <div className="next-move" style={{ "--accent": "#e07fa6" }} data-reveal="">
-              <span className="ghost" aria-hidden="true">♕︎</span>
-              <small>Queen · Chapter 05</small>
-              <h3>Charity</h3>
-              <p>Galas, auctions and drives that turn compassion into impact.</p>
-            </div>
-            <div className="next-move" style={{ "--accent": "#d4ae6e" }} data-reveal="">
-              <span className="ghost" aria-hidden="true">♔︎</span>
-              <small>King · Chapter 06</small>
-              <h3>Government</h3>
-              <p>State ceremonies and public forums, run with protocol and precision.</p>
-            </div>
-            <div className="next-move" style={{ "--accent": "#4fc6c8" }} data-reveal="">
-              <span className="ghost" aria-hidden="true">♘︎</span>
-              <small>Knight · Chapter 08</small>
-              <h3>Virtual</h3>
-              <p>Webinars, online concerts and hybrid events beyond borders.</p>
-            </div>
+            {p.nexts.map((n, i) => (
+              <div className="next-move" style={{ "--accent": n.chapter.accent }} data-reveal="" key={i}>
+                <span className="ghost" aria-hidden="true">{n.chapter.pieceGlyph}</span>
+                <small>{`${n.chapter.pieceName} · Chapter ${n.chapter.no}`}</small>
+                <h3>{n.title}</h3>
+                <p>{n.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
       <section className="cta-band">
         <div className="cta-media" aria-hidden="true">
-          <img src="assets/img/holud/group-hearts.webp" srcSet="assets/img/holud/group-hearts.webp 1600w, assets/img/xl/group-hearts.webp 2560w" sizes="100vw" alt="" loading="lazy" data-speed="0.15" />
+          <WideImg img={p.slots.cta} loading="lazy" data-speed="0.15" />
         </div>
         <img className="cta-feather" src="assets/brand/feather.svg" alt="" aria-hidden="true" />
         <div className="container cta-inner">

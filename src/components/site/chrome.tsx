@@ -1,8 +1,12 @@
 /**
  * Shared page chrome (identical on every legacy page)
- * Ported from legacy/index.html by scripts/legacy-to-jsx.ts (Sprint 2). Markup must stay identical
+ * Ported from legacy/index.html by scripts/legacy-to-jsx.ts (Sprint 2); contact
+ * details come from site settings since Sprint 3. Markup must stay identical
  * to the legacy site; the parity tests in tests/e2e compare them.
  */
+import { Fragment } from "react";
+import type { SiteProps } from "@/data/pages";
+import { numberWord } from "@/data/load";
 
 export type NavKey = "index" | "events" | "services" | "gallery" | "journey" | "about" | "contact";
 
@@ -63,7 +67,9 @@ export function Header({ active }: { active?: NavKey }) {
   );
 }
 
-export function Menu() {
+export function Menu({ site }: { site: SiteProps }) {
+  const { contact } = site;
+  const phone = contact.phones[0];
   return (
     <div className="menu" data-menu="" aria-hidden="true">
       <div className="menu-bg" />
@@ -85,18 +91,18 @@ export function Menu() {
       <div className="menu-foot">
         <a href="contact.html" className="btn btn-brand menu-cta"><span>Book a Call</span><i className="btn-arrow" /></a>
         {" "}
-        <a href="mailto:hello@memorica.events">hello@memorica.events</a>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
         {" "}
-        <a href="tel:+8801761684968">+880 1761-684968</a>
-        <p>10, RCRC Road, Courtpara, Kushtia-7000</p>
+        <a href={`tel:${phone.tel}`}>{phone.display}</a>
+        <p>{contact.addressShort}</p>
         <div className="footer-social menu-social">
-          <a href="https://www.facebook.com/profile.php?id=61573569511811" target="_blank" rel="noopener" aria-label="Memorica on Facebook">
+          <a href={contact.facebook.url} target="_blank" rel="noopener" aria-label="Memorica on Facebook">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
               <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9z" />
             </svg>
           </a>
           {" "}
-          <a href="https://www.instagram.com/memorica.events/" target="_blank" rel="noopener" aria-label="Memorica on Instagram">
+          <a href={contact.instagram.url} target="_blank" rel="noopener" aria-label="Memorica on Instagram">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5">
               <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
               <circle cx="12" cy="12" r="4" />
@@ -109,7 +115,8 @@ export function Menu() {
   );
 }
 
-export function Footer() {
+export function Footer({ site }: { site: SiteProps }) {
+  const { contact, footer } = site;
   return (
     <footer className="site-footer">
       <div className="container">
@@ -117,8 +124,8 @@ export function Footer() {
           <div className="footer-brand">
             <img src="assets/brand/logo-full.webp" alt="Memorica — Crafting Moments, Creating Memories" width="1400" height="535" loading="lazy" />
             <p className="footer-quote">
-              {"“People will forget what you said, but they will never forget how you made them feel.” "}
-              <span>— Maya Angelou</span>
+              {`${footer.quote} `}
+              <span>{`— ${footer.quoteBy}`}</span>
             </p>
           </div>
           <div className="footer-col">
@@ -139,31 +146,33 @@ export function Footer() {
             {" "}
             <a href="services.html#events">{"Event Planning & Management"}</a>
             {" "}
-            <a href="events.html">Eight Event Chapters</a>
+            <a href="events.html">{`${numberWord(site.chapterCount)} Event Chapters`}</a>
             {" "}
             <a href="contact.html">Book a Consultation</a>
           </div>
           <div className="footer-col">
             <h3>Contact</h3>
-            <a href="mailto:hello@memorica.events">hello@memorica.events</a>
-            {" "}
-            <a href="tel:+8801761684968">+880 1761-684968</a>
-            {" "}
-            <a href="tel:+8801793626731">+880 1793-626731</a>
-            <p>10, RCRC Road, Courtpara,<br />Kushtia-7000, Bangladesh</p>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            {contact.phones.map((p) => (
+              <Fragment key={p.tel}>
+                {" "}
+                <a href={`tel:${p.tel}`}>{p.display}</a>
+              </Fragment>
+            ))}
+            <p>{contact.address.map((line, i) => <Fragment key={i}>{i ? <br /> : null}{line}</Fragment>)}</p>
           </div>
         </div>
         <div className="footer-bottom">
           <p>{"© "}<span data-year="">2026</span>{" Memorica. All rights reserved."}</p>
           <p className="footer-tag">{"Crafting Moments "}<span>·</span>{" Creating Memories"}</p>
           <div className="footer-social">
-            <a href="https://www.facebook.com/profile.php?id=61573569511811" target="_blank" rel="noopener" aria-label="Memorica on Facebook">
+            <a href={contact.facebook.url} target="_blank" rel="noopener" aria-label="Memorica on Facebook">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                 <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9z" />
               </svg>
             </a>
             {" "}
-            <a href="https://www.instagram.com/memorica.events/" target="_blank" rel="noopener" aria-label="Memorica on Instagram">
+            <a href={contact.instagram.url} target="_blank" rel="noopener" aria-label="Memorica on Instagram">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
                 <circle cx="12" cy="12" r="4" />
@@ -171,7 +180,7 @@ export function Footer() {
               </svg>
             </a>
             {" "}
-            <a href="mailto:hello@memorica.events" aria-label="Email Memorica">
+            <a href={`mailto:${contact.email}`} aria-label="Email Memorica">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path d="M3.5 6l8.5 7 8.5-7" />

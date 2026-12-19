@@ -1,0 +1,40 @@
+/**
+ * Starts the Next.js side of the parity suite on port 4402:
+ * 1. recreates a local test database (<TEST_DATABASE_URL>_e2e), migrates it
+ *    and seeds it from legacy/, so every run starts from the same content;
+ * 2. builds the site from that database and serves the production build.
+ * It refuses anything but a local database whose name ends in _test (see
+ * tests/db/helpers.ts), so it can never touch Neon or the dev database.
+ */
+import { spawn } from "node:child_process";
+import { config } from "dotenv";
+import { migrateUp } from "../../src/db/migrator";
+import { seedDatabase } from "../../src/seed/seed";
+import { freshTestDatabase } from "../db/helpers";
+
+config({ path: ".env.local", quiet: true });
+
+function run(cmd: string, args: string[], env: NodeJS.ProcessEnv): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: "inherit", env });
+    const stop = () => child.kill("SIGTERM");
+    process.once("SIGTERM", stop);
+    process.once("SIGINT", stop);
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${cmd} ${args.join(" ")} exited with ${code}`))));
+  });
+}
+
+async function main() {
+  const url = await freshTestDatabase("e2e");
+  await migrateUp(url);
+  const seeded = await seedDatabase(url);
+  console.log(`[e2e] seeded ${new URL(url).pathname.slice(1)}: ${seeded.counts.media_slots} slots, ${seeded.counts.gallery_items} gallery items`);
+  const env = { ...process.env, DATABASE_URL: url };
+  await run("npx", ["next", "build"], env);
+  await run("npx", ["next", "start", "-p", "4402"], env);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

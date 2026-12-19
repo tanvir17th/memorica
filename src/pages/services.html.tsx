@@ -1,5 +1,7 @@
 import ServicesView from "@/views/services";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import type { PageProps } from "@/data/pages";
+import { staticPropsFor } from "@/data/static-props";
 
 /**
  * No Next.js runtime on public pages: plain HTML plus the legacy scripts.
@@ -8,14 +10,12 @@ import { SiteLayout } from "@/components/site/SiteLayout";
  */
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export function getStaticProps() {
-  return { props: { bodyClass: "page-services" } };
-}
+export const getStaticProps = staticPropsFor("services", "page-services");
 
-export default function Page() {
+export default function Page(props: PageProps<"services">) {
   return (
-    <SiteLayout page="services" active="services">
-      <ServicesView />
+    <SiteLayout site={props.site} active="services">
+      <ServicesView {...props} />
     </SiteLayout>
   );
 }

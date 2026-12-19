@@ -1,5 +1,7 @@
 import NotFoundView from "@/views/not-found";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import type { PageProps } from "@/data/pages";
+import { staticPropsFor } from "@/data/static-props";
 
 /**
  * No Next.js runtime on public pages: plain HTML plus the legacy scripts.
@@ -8,13 +10,11 @@ import { SiteLayout } from "@/components/site/SiteLayout";
  */
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export function getStaticProps() {
-  return { props: { bodyClass: "page-404" } };
-}
+export const getStaticProps = staticPropsFor("404", "page-404");
 
-export default function Page() {
+export default function Page(props: PageProps<"404">) {
   return (
-    <SiteLayout page="404" baseHref="/">
+    <SiteLayout site={props.site} baseHref="/">
       <NotFoundView />
     </SiteLayout>
   );

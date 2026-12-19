@@ -1,22 +1,21 @@
 import Head from "next/head";
 import type { ReactNode } from "react";
-import pageMeta from "@/content/page-meta.json";
+import type { SiteProps } from "@/data/pages";
 import { Footer, Header, Menu, Modal, Overlays, type NavKey } from "./chrome";
-
-export type PageKey = keyof typeof pageMeta;
 
 /**
  * Every legacy page has the same structure:
  * overlays, header, mobile menu, page content, footer, media modal.
+ * Title, description and og:image come from the `page_meta` site setting.
  */
-export function SiteLayout({ page, active, children, baseHref }: {
-  page: PageKey;
+export function SiteLayout({ site, active, children, baseHref }: {
+  site: SiteProps;
   active?: NavKey;
   children: ReactNode;
   /** The 404 page uses <base href="/"> so its relative URLs work at any depth. */
   baseHref?: string;
 }) {
-  const meta = pageMeta[page];
+  const { meta } = site;
   return (
     <>
       <Head>
@@ -30,9 +29,9 @@ export function SiteLayout({ page, active, children, baseHref }: {
       </Head>
       <Overlays />
       <Header active={active} />
-      <Menu />
+      <Menu site={site} />
       {children}
-      <Footer />
+      <Footer site={site} />
       <Modal />
     </>
   );

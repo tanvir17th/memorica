@@ -1,5 +1,7 @@
 import GalleryView from "@/views/gallery";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import type { PageProps } from "@/data/pages";
+import { staticPropsFor } from "@/data/static-props";
 
 /**
  * No Next.js runtime on public pages: plain HTML plus the legacy scripts.
@@ -8,14 +10,12 @@ import { SiteLayout } from "@/components/site/SiteLayout";
  */
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export function getStaticProps() {
-  return { props: { bodyClass: "page-gallery" } };
-}
+export const getStaticProps = staticPropsFor("gallery", "page-gallery");
 
-export default function Page() {
+export default function Page(props: PageProps<"gallery">) {
   return (
-    <SiteLayout page="gallery" active="gallery">
-      <GalleryView />
+    <SiteLayout site={props.site} active="gallery">
+      <GalleryView {...props} />
     </SiteLayout>
   );
 }

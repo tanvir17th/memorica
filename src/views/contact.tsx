@@ -1,9 +1,15 @@
 /**
  * Page content: contact.html
- * Ported from legacy/contact.html by scripts/legacy-to-jsx.ts (Sprint 2). Markup must stay identical
- * to the legacy site; the parity tests in tests/e2e compare them.
+ * Ported from legacy/contact.html by scripts/legacy-to-jsx.ts (Sprint 2); contact details, promises
+ * and event types come from the database since Sprint 3. Markup must stay identical to the legacy
+ * site; the parity tests in tests/e2e compare them.
  */
-export default function ContactView() {
+import { Fragment } from "react";
+import type { PageProps } from "@/data/pages";
+import { Lines } from "@/components/site/blocks";
+
+export default function ContactView(p: PageProps<"contact">) {
+  const { contact } = p.site;
   return (
     <>
     <main id="main">
@@ -17,27 +23,26 @@ export default function ContactView() {
               Tell us about your vision, your goals and your date. We’ll get back to you within 24 hours with ideas — the first consultation is on us.
             </p>
             <div className="contact-list" data-stagger=".06">
-              <a href="mailto:hello@memorica.events" data-reveal=""><span>Email</span><b>hello@memorica.events</b></a>
-              {" "}
-              <a href="tel:+8801761684968" data-reveal=""><span>Phone</span><b>+880 1761-684968</b></a>
-              {" "}
-              <a href="tel:+8801793626731" data-reveal=""><span>Phone</span><b>+880 1793-626731</b></a>
-              <div data-reveal=""><span>Studio</span><b>10, RCRC Road, Courtpara,<br />Kushtia-7000, Bangladesh</b></div>
-              <a href="https://www.instagram.com/memorica.events/" target="_blank" rel="noopener" data-reveal="">
+              <a href={`mailto:${contact.email}`} data-reveal=""><span>Email</span><b>{contact.email}</b></a>
+              {contact.phones.map((ph) => (
+                <Fragment key={ph.tel}>
+                  {" "}
+                  <a href={`tel:${ph.tel}`} data-reveal=""><span>Phone</span><b>{ph.display}</b></a>
+                </Fragment>
+              ))}
+              <div data-reveal=""><span>Studio</span><b><Lines text={contact.address} /></b></div>
+              <a href={contact.instagram.url} target="_blank" rel="noopener" data-reveal="">
                 <span>Instagram</span>
-                <b>@memorica.events</b>
+                <b>{contact.instagram.handle}</b>
               </a>
               {" "}
-              <a href="https://www.facebook.com/profile.php?id=61573569511811" target="_blank" rel="noopener" data-reveal="">
+              <a href={contact.facebook.url} target="_blank" rel="noopener" data-reveal="">
                 <span>Facebook</span>
-                <b>Memorica</b>
+                <b>{contact.facebook.label}</b>
               </a>
             </div>
             <ul className="promise" data-stagger=".06">
-              <li data-reveal="">Response within 24 hours</li>
-              <li data-reveal="">Free initial consultation — no strings attached</li>
-              <li data-reveal="">A dedicated expert assigned to your event</li>
-              <li data-reveal="">Personalised solutions for your budget</li>
+              {p.promises.map((x, i) => <li data-reveal="" key={i}>{x.text}</li>)}
             </ul>
           </div>
           <div className="form-card" data-reveal="">
@@ -66,16 +71,7 @@ export default function ContactView() {
                 <div className="field">
                   <select id="f-type" name="eventType" required defaultValue="">
                     <option value="" disabled hidden />
-                    <option>Wedding</option>
-                    <option>Corporate Event</option>
-                    <option>Festive Celebration</option>
-                    <option>Academic Event</option>
-                    <option>Charity Event</option>
-                    <option>Government Event</option>
-                    <option>Private Event</option>
-                    <option>Virtual Event</option>
-                    <option>Social Media Marketing</option>
-                    <option>Other</option>
+                    {p.eventTypes.map((t) => <option key={t}>{t}</option>)}
                   </select>
                   {" "}
                   <label htmlFor="f-type">What are you planning? *</label>
@@ -115,11 +111,11 @@ export default function ContactView() {
               <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ "position": "absolute", "left": "-9999px", "width": "1px", "height": "1px", "opacity": "0" }} />
               <p className="form-error" data-form-error="" role="alert" hidden>
                 {"Sorry — your request couldn’t be sent just now. Please try again, or "}
-                <a href="mailto:hello@memorica.events">email it to us directly</a>
+                <a href={`mailto:${contact.email}`}>email it to us directly</a>
                 .
               </p>
               <div className="form-foot">
-                <p>Your request goes straight to our team at hello@memorica.events, and you’ll get a confirmation email.</p>
+                <p>{`Your request goes straight to our team at ${contact.email}, and you’ll get a confirmation email.`}</p>
                 <button type="submit" className="btn btn-brand" data-magnetic="">
                   <span>Send Request</span>
                   <i className="btn-arrow" />
@@ -139,7 +135,7 @@ export default function ContactView() {
         <div className="container">
           <div className="map" data-reveal="">
             <iframe title="Memorica studio location — Courtpara, Kushtia" src={"https://www.google.com/maps?q=RCRC%20Road%2C%20Courtpara%2C%20Kushtia%207000%2C%20Bangladesh&output=embed"} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-            <div className="map-pin"><b>Memorica Studio</b><span>10, RCRC Road, Courtpara, Kushtia-7000</span></div>
+            <div className="map-pin"><b>Memorica Studio</b><span>{contact.addressShort}</span></div>
           </div>
         </div>
       </section>

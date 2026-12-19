@@ -427,9 +427,13 @@ export function extractLegacy(legacyDir = path.resolve(process.cwd(), "legacy"))
     email: linkFor("Email").find("b").text(),
     phones,
     address: withBreaks(co, studio, "address").split("\n"),
+    /** One-line form used in the mobile menu and on the map pin. */
+    addressShort: plain(ix, ix(".menu-foot > p"), "menu address"),
     instagram: { url: linkFor("Instagram").attr("href"), handle: linkFor("Instagram").find("b").text() },
     facebook: { url: linkFor("Facebook").attr("href"), label: linkFor("Facebook").find("b").text() },
   };
+  const short = (out.settings.contact as { addressShort: string }).addressShort;
+  if (plain(co, co(".map-pin span"), "map pin") !== short) fail("map pin address differs from menu address");
   const fq = co(".footer-quote").clone();
   const quoteBy = norm(fq.find("span").text()).replace(/^—\s*/, "");
   fq.find("span").remove();
@@ -466,6 +470,7 @@ export function extractLegacy(legacyDir = path.resolve(process.cwd(), "legacy"))
   slot("about.collage_1", ab, ".about-collage .c1 img");
   slot("about.collage_2", ab, ".about-collage .c2 img");
   slot("about.collage_3", ab, ".about-collage .c3 img");
+  slot("about.cta", ab, ".cta-media img");
 
   return out;
 }

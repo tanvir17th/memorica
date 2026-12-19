@@ -7,9 +7,10 @@
  *   src/components/site/chrome.tsx   shared skip link, overlays, header, menu, footer, modal
  *   src/views/<page>.tsx             everything between the menu and the footer
  *
- * The output is committed and then maintained by hand (Sprint 3 replaces the
- * hard-coded lists with data). Re-running overwrites those files, so only do
- * that before they are edited.
+ * The output is committed and then maintained by hand: since Sprint 3 the views
+ * render database content. Re-running would overwrite that work, so the script
+ * refuses unless given --force (e.g. to diff a fresh conversion in a scratch
+ * branch).
  *
  * Rules that keep the rendered page identical:
  * - Attribute names are mapped to React's (class -> className, srcset -> srcSet,
@@ -22,6 +23,11 @@ import * as cheerio from "cheerio";
 import type { AnyNode, Element, Text } from "domhandler";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
+if (!process.argv.includes("--force")) {
+  console.error("legacy-to-jsx: the views are maintained by hand since Sprint 3; re-running would overwrite them. Pass --force to do it anyway.");
+  process.exit(1);
+}
 
 const ROOT = process.cwd();
 const LEGACY = path.join(ROOT, "legacy");
