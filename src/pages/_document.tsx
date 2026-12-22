@@ -10,12 +10,6 @@ import { LEGACY_SCRIPTS } from "@/components/site/assets";
 const EARLY_SCRIPT =
   "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mm-visited'))document.documentElement.classList.add('visited')}catch(e){}";
 
-/**
- * Dev only: `next dev` always hydrates, and site.js rewrites the DOM, so in dev
- * the legacy scripts are loaded after hydration. Production renders plain tags.
- */
-const DEV_LOADER = `(function(){var s=${JSON.stringify(LEGACY_SCRIPTS)};function go(){s.forEach(function(src){var e=document.createElement('script');e.src=src;e.async=false;document.body.appendChild(e)})}if(window.__NEXT_HYDRATED)go();else{var p=window.__NEXT_HYDRATED_CB;window.__NEXT_HYDRATED_CB=function(){p&&p();go()}}})();`;
-
 export default class SiteDocument extends Document {
   render() {
     const pageProps = (this.props.__NEXT_DATA__.props?.pageProps ?? {}) as { bodyClass?: string };
@@ -35,11 +29,8 @@ export default class SiteDocument extends Document {
         <body className={pageProps.bodyClass}>
           <Main />
           <NextScript />
-          {dev ? (
-            <script dangerouslySetInnerHTML={{ __html: DEV_LOADER }} />
-          ) : (
-            LEGACY_SCRIPTS.map((src) => <script key={src} src={src} />)
-          )}
+          {/* In dev the page hydrates first, so _app adds these after hydration instead. */}
+          {!dev && LEGACY_SCRIPTS.map((src) => <script key={src} src={src} />)}
         </body>
       </Html>
     );

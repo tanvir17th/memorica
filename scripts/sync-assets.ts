@@ -1,6 +1,8 @@
 /**
  * Copies files that are served from public/ but not committed there:
- * - legacy/assets/img -> public/assets/img (until Sprint 4 moves images to Cloudinary)
+ * - legacy/assets/img -> public/assets/img. Pages load their images from Cloudinary since
+ *   Sprint 4, but og:image still points at a legacy file, and `media:switch --revert`
+ *   (rollback) serves these copies again.
  * - GSAP + Lenis from node_modules -> public/assets/vendor (pinned, byte-identical to the
  *   CDN files the legacy site loads)
  * Runs automatically before `dev` and `build`.

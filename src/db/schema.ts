@@ -91,6 +91,13 @@ export const mediaAssets = pgTable(
     legacyPath: text("legacy_path"),
     /** Extra legacy files for the same picture, e.g. {"2560": "assets/img/xl/hero-bike.webp"}. */
     legacyVariants: jsonb("legacy_variants").$type<Record<string, string>>(),
+    /**
+     * Larger copies of the picture that are their own Cloudinary files, by width: the legacy
+     * `xl/` images, uploaded unchanged so pages stay byte-identical (Sprint 4), e.g.
+     * {"2560": {"publicId": "memorica/site/img/xl/hero-bike", "version": "1766400000", "format": "webp"}}.
+     * New uploads get their sizes from Cloudinary transformations instead (BR-111).
+     */
+    variants: jsonb("variants").$type<Record<string, CloudVariant>>(),
     fileVersion: integer("file_version").notNull().default(1),
     mime: text("mime"),
     format: text("format"),
@@ -124,8 +131,12 @@ export const mediaAssets = pgTable(
     check("media_assets_caption_len", sql`${t.caption} is null or char_length(${t.caption}) <= 300`),
     check("media_assets_focal_range", sql`(${t.focalX} is null or ${t.focalX} between 0 and 1) and (${t.focalY} is null or ${t.focalY} between 0 and 1)`),
     check("media_assets_source", sql`${t.publicId} is not null or ${t.legacyPath} is not null`),
+    check("media_assets_variants_cloudinary", sql`${t.variants} is null or ${t.provider} = 'cloudinary'`),
   ],
 );
+
+/** One entry of `media_assets.variants`. */
+export type CloudVariant = { publicId: string; version: string; format: string };
 
 /* -------------------------------------------------- chapters (categories) */
 

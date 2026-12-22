@@ -4,6 +4,7 @@
  * paths in site.js fire on both.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { routeMedia } from "./media";
 import { routeCdn, TARGETS, VIEWPORTS } from "./sites";
 
 const ready = (p: Page) => p.waitForFunction(() => document.body.classList.contains("is-ready"), null, { timeout: 15_000 });
@@ -18,7 +19,7 @@ const home = (base: string) => (base.endsWith("4401") ? `${base}/index.html` : `
 for (const t of TARGETS) {
   test.describe(`${t.name}`, () => {
     test.use(VIEWPORTS.desktop);
-    test.beforeEach(async ({ context }) => { await routeCdn(context); });
+    test.beforeEach(async ({ context }) => { await routeCdn(context); await routeMedia(context); });
 
     test("first visit: preloader holds ≥ 2.3 s, then lifts and marks the visit", async ({ page }) => {
       const t0 = Date.now();
@@ -94,7 +95,7 @@ for (const t of TARGETS) {
       await expect(row.locator("[data-acc-head]")).toHaveAttribute("aria-expanded", "true");
     });
 
-    test("gallery: filter, tabs, image lightbox and Drive video", async ({ page }) => {
+    test("gallery: filter, tabs, image lightbox and video player", async ({ page }) => {
       await page.goto(`${t.base}/gallery.html`);
       await ready(page);
       await page.locator('[data-filter="holud"]').click();
@@ -113,7 +114,10 @@ for (const t of TARGETS) {
       await expect(page.locator('[data-panel="reels"]')).toBeVisible();
       await page.route("https://drive.google.com/**", (r) => r.fulfill({ body: "<html></html>", contentType: "text/html" }));
       await page.locator(".reel").first().click();
-      await expect(page.locator("[data-modal-stage] iframe")).toHaveAttribute("src", /drive\.google\.com\/file\/d\/.+\/preview/);
+      // Sprint 4: the same lightbox iframe; legacy plays Drive, the new site Cloudinary's player
+      const player = t.name === "legacy" ? /^https:\/\/drive\.google\.com\/file\/d\/.+\/preview$/ : /^https:\/\/player\.cloudinary\.com\/embed\/\?cloud_name=/;
+      await expect(page.locator("[data-modal-stage] iframe")).toHaveAttribute("src", player);
+      await expect(page.locator("[data-modal-stage] iframe")).toHaveAttribute("allow", "autoplay; fullscreen");
       await expect(page.locator("[data-modal-stage] iframe")).toHaveClass(/vertical/);
     });
 
@@ -165,7 +169,7 @@ for (const t of TARGETS) {
 
   test.describe(`${t.name} mobile`, () => {
     test.use(VIEWPORTS.mobile);
-    test.beforeEach(async ({ context }) => { await routeCdn(context); });
+    test.beforeEach(async ({ context }) => { await routeCdn(context); await routeMedia(context); });
 
     test("menu opens and closes", async ({ page }) => {
       await page.goto(home(t.base));

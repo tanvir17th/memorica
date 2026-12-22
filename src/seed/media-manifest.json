@@ -1,0 +1,900 @@
+{
+  "cloudName": "btxorhfr",
+  "folderMode": "dynamic",
+  "images": {
+    "assets/img/academic/assembly.webp": {
+      "publicId": "memorica/site/img/academic/assembly",
+      "version": "1797929900",
+      "format": "webp",
+      "bytes": 105946,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "46688613e481223b535add1f5bcc5f04e3a27ce0165c11f02f30ad36de101576"
+    },
+    "assets/img/academic/award-2.webp": {
+      "publicId": "memorica/site/img/academic/award-2",
+      "version": "1797929901",
+      "format": "webp",
+      "bytes": 109952,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "b772081f33826a2e91575977cda8bbf8fe6957403f8cd0a5a90e38ff14e9061c"
+    },
+    "assets/img/academic/award.webp": {
+      "publicId": "memorica/site/img/academic/award",
+      "version": "1797929902",
+      "format": "webp",
+      "bytes": 121364,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "d5900c1ceadaefdd4675537fbd8bdf3f73006909e0eda9e188be4d03270b172e"
+    },
+    "assets/img/academic/banner.webp": {
+      "publicId": "memorica/site/img/academic/banner",
+      "version": "1797929903",
+      "format": "webp",
+      "bytes": 145596,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "3b0377f7c727617d6c7490b1ed3415334e3021b71b054120d9d0901eb511a1b3"
+    },
+    "assets/img/academic/delegates.webp": {
+      "publicId": "memorica/site/img/academic/delegates",
+      "version": "1797929903",
+      "format": "webp",
+      "bytes": 86886,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "feea56c1f35f73300690a51dbe1f33f6043056694b6590d046ca5d7b83c41055"
+    },
+    "assets/img/academic/group.webp": {
+      "publicId": "memorica/site/img/academic/group",
+      "version": "1797929904",
+      "format": "webp",
+      "bytes": 199570,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "f31887df3227b40e0217211519c31b5ee52b8e4d0f7beceb678ff5bd3c2f8a6f"
+    },
+    "assets/img/academic/medal.webp": {
+      "publicId": "memorica/site/img/academic/medal",
+      "version": "1797929905",
+      "format": "webp",
+      "bytes": 84738,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "a1aa8e42effe8cc4459a473f81114e657eb1011c0f89b5bdb289483a99924090"
+    },
+    "assets/img/academic/panel.webp": {
+      "publicId": "memorica/site/img/academic/panel",
+      "version": "1797929906",
+      "format": "webp",
+      "bytes": 122500,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "48ad6ebc426f156bc5d18a4bfdc4e57d8ea0dce17e9e5cbe77fd5271a289be51"
+    },
+    "assets/img/academic/trophies.webp": {
+      "publicId": "memorica/site/img/academic/trophies",
+      "version": "1797929906",
+      "format": "webp",
+      "bytes": 139652,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "4d6f22f745ce0d2aaabce6ec369262b6bef2867f90290ba121492eef528a5bd9"
+    },
+    "assets/img/birthday/backdrop.webp": {
+      "publicId": "memorica/site/img/birthday/backdrop",
+      "version": "1797929907",
+      "format": "webp",
+      "bytes": 148526,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "3f28f05d4b83eedcb02d5f1cce9e289ec01bf966d5a3f04da0596c7b2b89a25b"
+    },
+    "assets/img/birthday/bike.webp": {
+      "publicId": "memorica/site/img/birthday/bike",
+      "version": "1797929908",
+      "format": "webp",
+      "bytes": 169036,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "57f658aea88e5f4304fd60eba06e1e46ea19ec9e8397d930757d09a04841048b"
+    },
+    "assets/img/birthday/blue-door.webp": {
+      "publicId": "memorica/site/img/birthday/blue-door",
+      "version": "1797929909",
+      "format": "webp",
+      "bytes": 112144,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "a1183a54a202039c7bc80411f6b643f0d032676bcf91a03f1b3c5982e5d35158"
+    },
+    "assets/img/birthday/blue-wall.webp": {
+      "publicId": "memorica/site/img/birthday/blue-wall",
+      "version": "1797929909",
+      "format": "webp",
+      "bytes": 106228,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "612a9df8f815eb4960bdaa2923db9573b5779b37b14e6989a06abb82bba16175"
+    },
+    "assets/img/birthday/cake.webp": {
+      "publicId": "memorica/site/img/birthday/cake",
+      "version": "1797929910",
+      "format": "webp",
+      "bytes": 104796,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "92b8d5a69047b9ed1526d4e92a62d180484210c17aaa602e442f5de74489d652"
+    },
+    "assets/img/birthday/crawl.webp": {
+      "publicId": "memorica/site/img/birthday/crawl",
+      "version": "1797929911",
+      "format": "webp",
+      "bytes": 71452,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "f0dcd45e774598050a9a47e6f47acd5a39ba1609917823e4efb2f9bbbc94a9c2"
+    },
+    "assets/img/birthday/family.webp": {
+      "publicId": "memorica/site/img/birthday/family",
+      "version": "1797929912",
+      "format": "webp",
+      "bytes": 234808,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "facbf94dd2a76d75bc021de6373a4fc41fd5823428b7e077d67b9837de1e8d8c"
+    },
+    "assets/img/birthday/kiss.webp": {
+      "publicId": "memorica/site/img/birthday/kiss",
+      "version": "1797929913",
+      "format": "webp",
+      "bytes": 229284,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "ff3f6b9b94fe8d53e798b35ff15ce41e6cba2c4fd84738c5c1cbe8cb910c106e"
+    },
+    "assets/img/birthday/shades.webp": {
+      "publicId": "memorica/site/img/birthday/shades",
+      "version": "1797929913",
+      "format": "webp",
+      "bytes": 86514,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "2155198f27985fc671b615f4e15439f5618a651f3a16b8f9720e1195e94e8398"
+    },
+    "assets/img/brand/bag.webp": {
+      "publicId": "memorica/site/img/brand/bag",
+      "version": "1797929914",
+      "format": "webp",
+      "bytes": 48458,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "f288f7dac92c3e3a42a0fe11a7179870461670ddf2e946ccb4cc75790d7fdeaa"
+    },
+    "assets/img/brand/cannon.webp": {
+      "publicId": "memorica/site/img/brand/cannon",
+      "version": "1797929915",
+      "format": "webp",
+      "bytes": 49132,
+      "width": 1600,
+      "height": 1068,
+      "sha256": "519f98a6f7ff8f5a0f19b0d0a9d417932d8570b05008ccb3095c904308db23ba"
+    },
+    "assets/img/brand/crowd.webp": {
+      "publicId": "memorica/site/img/brand/crowd",
+      "version": "1797929916",
+      "format": "webp",
+      "bytes": 93332,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "c52533d192d05dc1a6a12f062553651daf685e7fdaba56a1748746482a34d647"
+    },
+    "assets/img/brand/handover.webp": {
+      "publicId": "memorica/site/img/brand/handover",
+      "version": "1797929917",
+      "format": "webp",
+      "bytes": 48250,
+      "width": 1600,
+      "height": 1068,
+      "sha256": "035df772f2407df6673eabf4463687eccbbf55e2d8f85deadfa481489edf8c73"
+    },
+    "assets/img/brand/joy.webp": {
+      "publicId": "memorica/site/img/brand/joy",
+      "version": "1797929917",
+      "format": "webp",
+      "bytes": 164836,
+      "width": 1600,
+      "height": 1068,
+      "sha256": "18d5a5797814658bd6f7602b1abfe8ad06507873df74f4b8ff01ccbb496efdc7"
+    },
+    "assets/img/brand/mannequin.webp": {
+      "publicId": "memorica/site/img/brand/mannequin",
+      "version": "1797929918",
+      "format": "webp",
+      "bytes": 83444,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "5472037f1914aa34821b78977c5b2061e00aa7ee92072bbdaef1ba6898f581be"
+    },
+    "assets/img/brand/racks.webp": {
+      "publicId": "memorica/site/img/brand/racks",
+      "version": "1797929919",
+      "format": "webp",
+      "bytes": 145818,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "2b907873778fb58a158b49130cea76eff12b9525fe66c0bf12acd37a221556fc"
+    },
+    "assets/img/brand/sarees.webp": {
+      "publicId": "memorica/site/img/brand/sarees",
+      "version": "1797929920",
+      "format": "webp",
+      "bytes": 202206,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "3ec69d61acf2d8f91a41a80bbc3700629b92b6be0e0280172cd588d44510a9c1"
+    },
+    "assets/img/brand/shoe-wall.webp": {
+      "publicId": "memorica/site/img/brand/shoe-wall",
+      "version": "1797929921",
+      "format": "webp",
+      "bytes": 134646,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "2f1a4f82c91d23889ff5a6b25501691b8cb83fcb3220d9ee9d96be8f6969f36f"
+    },
+    "assets/img/brand/shoes.webp": {
+      "publicId": "memorica/site/img/brand/shoes",
+      "version": "1797929922",
+      "format": "webp",
+      "bytes": 61030,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "7666d2e026f59f43aa0fd13a99d6f12c7ae83c5676535a7f8e70b4ca3483e2cc"
+    },
+    "assets/img/brand/shoppers.webp": {
+      "publicId": "memorica/site/img/brand/shoppers",
+      "version": "1797929923",
+      "format": "webp",
+      "bytes": 104690,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "3c5e918fae4202d6a0965b2c5bab414df428e450be879ee030c53c190096d933"
+    },
+    "assets/img/catalogue/academic-art.webp": {
+      "publicId": "memorica/site/img/catalogue/academic-art",
+      "version": "1797929923",
+      "format": "webp",
+      "bytes": 124622,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "f7f1bb3c60c845acae86ff943e802a7790e6feb95565ac629659dac400fb04b6"
+    },
+    "assets/img/catalogue/charity.webp": {
+      "publicId": "memorica/site/img/catalogue/charity",
+      "version": "1797929924",
+      "format": "webp",
+      "bytes": 78552,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "1b27b6ace4150169dcbce1afaeacf895e0b409265d092cdfbad0d34896454329"
+    },
+    "assets/img/catalogue/festive-kites.webp": {
+      "publicId": "memorica/site/img/catalogue/festive-kites",
+      "version": "1797929925",
+      "format": "webp",
+      "bytes": 134728,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "aed4009576d248f6170d83cbefcbf3deabdc8c678a7ded1d44874be4fbbe8a94"
+    },
+    "assets/img/catalogue/government.webp": {
+      "publicId": "memorica/site/img/catalogue/government",
+      "version": "1797929926",
+      "format": "webp",
+      "bytes": 135828,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "64b850abf9f26586302cd45b705d429450b3e5f75e34e960b6aac0fbd18be8a7"
+    },
+    "assets/img/catalogue/grand-opening.webp": {
+      "publicId": "memorica/site/img/catalogue/grand-opening",
+      "version": "1797929927",
+      "format": "webp",
+      "bytes": 117900,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "a3b18356d67811411f29c00e1b5b43403128042434d02977d9fbac47a36ac479"
+    },
+    "assets/img/catalogue/opening-team.webp": {
+      "publicId": "memorica/site/img/catalogue/opening-team",
+      "version": "1797929927",
+      "format": "webp",
+      "bytes": 61772,
+      "width": 948,
+      "height": 454,
+      "sha256": "53183866f14ca88db5df7f3d68065cc75f533671b2072d4f5d42751d6bfbac7d"
+    },
+    "assets/img/catalogue/private-proposal.webp": {
+      "publicId": "memorica/site/img/catalogue/private-proposal",
+      "version": "1797929928",
+      "format": "webp",
+      "bytes": 77058,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "666dfad63c41b67232832bbee1d17b875c18d87fffbf0a2f688959b74c4f7656"
+    },
+    "assets/img/catalogue/virtual.webp": {
+      "publicId": "memorica/site/img/catalogue/virtual",
+      "version": "1797929929",
+      "format": "webp",
+      "bytes": 48176,
+      "width": 1600,
+      "height": 1453,
+      "sha256": "21f314af9686f82961e07945175e62ce0f09676cc9da322ca66dc054188ba5a7"
+    },
+    "assets/img/hero/assembly.webp": {
+      "publicId": "memorica/site/img/hero/assembly",
+      "version": "1797929930",
+      "format": "webp",
+      "bytes": 163292,
+      "width": 1800,
+      "height": 1200,
+      "sha256": "e3d6afb8e1888a2803c89b7c929eea1b4b27fc50217b4691b529f527fcfe4d03"
+    },
+    "assets/img/hero/bike.webp": {
+      "publicId": "memorica/site/img/hero/bike",
+      "version": "1797929932",
+      "format": "webp",
+      "bytes": 263520,
+      "width": 1800,
+      "height": 1200,
+      "sha256": "b5822e2a0586160b74c378c8c0fc07d0ce8b8bd699b7405009a2b1692ee0783f"
+    },
+    "assets/img/hero/bride-friend.webp": {
+      "publicId": "memorica/site/img/hero/bride-friend",
+      "version": "1797929933",
+      "format": "webp",
+      "bytes": 327204,
+      "width": 1800,
+      "height": 1200,
+      "sha256": "28b79dc8256f9e4eea10084364573c6972990316a77af54c68ff468997cf068c"
+    },
+    "assets/img/hero/couple-stage.webp": {
+      "publicId": "memorica/site/img/hero/couple-stage",
+      "version": "1797929934",
+      "format": "webp",
+      "bytes": 193290,
+      "width": 1800,
+      "height": 1200,
+      "sha256": "78a60cab5757620123a70ae4240e70e0e0b7dd3193f12d0ebd170bd025274660"
+    },
+    "assets/img/hero/feeding.webp": {
+      "publicId": "memorica/site/img/hero/feeding",
+      "version": "1797929935",
+      "format": "webp",
+      "bytes": 170694,
+      "width": 1800,
+      "height": 1200,
+      "sha256": "54764649523123f5644c4e8f150b180898519a382f5f412bde05ca9077b1e1f5"
+    },
+    "assets/img/holud/aroni-arch.webp": {
+      "publicId": "memorica/site/img/holud/aroni-arch",
+      "version": "1797929936",
+      "format": "webp",
+      "bytes": 76238,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "6ad812ccadbbb263e812c8dd7009e825c0e6885c2fb1aad4a728c25a7aa02c37"
+    },
+    "assets/img/holud/aroni-brick.webp": {
+      "publicId": "memorica/site/img/holud/aroni-brick",
+      "version": "1797929937",
+      "format": "webp",
+      "bytes": 87544,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "277eef2280a231609378074ec7511ea6e5e601a11409f1c8e580f15a015e778e"
+    },
+    "assets/img/holud/aroni-couple.webp": {
+      "publicId": "memorica/site/img/holud/aroni-couple",
+      "version": "1797929938",
+      "format": "webp",
+      "bytes": 155368,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "453893652cd2b26622be10fb3ab132cfed3894e993003090e7319b4b4798fcd7"
+    },
+    "assets/img/holud/aroni-family.webp": {
+      "publicId": "memorica/site/img/holud/aroni-family",
+      "version": "1797929938",
+      "format": "webp",
+      "bytes": 198824,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "c820d846bee47cfa4aeffb288eac36f03cfc7269464e1c99f5631ba474228f6e"
+    },
+    "assets/img/holud/aroni-green.webp": {
+      "publicId": "memorica/site/img/holud/aroni-green",
+      "version": "1797929939",
+      "format": "webp",
+      "bytes": 123528,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "c851302fa7e9a6865d324ee0761be17d542ae337f3d829b4b71bc0e89eb6b741"
+    },
+    "assets/img/holud/aroni-portrait.webp": {
+      "publicId": "memorica/site/img/holud/aroni-portrait",
+      "version": "1797929940",
+      "format": "webp",
+      "bytes": 101036,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "fccdc290b23a608628cd6a6b7fa334ec75af2dd507f869f0f4fda1767ee0d760"
+    },
+    "assets/img/holud/aroni-purple.webp": {
+      "publicId": "memorica/site/img/holud/aroni-purple",
+      "version": "1797929941",
+      "format": "webp",
+      "bytes": 65674,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "7e90731b4c2f153a380bc0cfeb0c0692ff4eecae4be29e22aadf7452080667ed"
+    },
+    "assets/img/holud/bride-duo.webp": {
+      "publicId": "memorica/site/img/holud/bride-duo",
+      "version": "1797929942",
+      "format": "webp",
+      "bytes": 216962,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "96f6a23fe5761efc303e553d2f58be535f14adb7fecad6d7d47355a11a7a204d"
+    },
+    "assets/img/holud/bride-friend.webp": {
+      "publicId": "memorica/site/img/holud/bride-friend",
+      "version": "1797929943",
+      "format": "webp",
+      "bytes": 208976,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "81c11a30c8db2f83e86ca3aecaa901024daa35bf596cd107b9768ab6117d2606"
+    },
+    "assets/img/holud/cake.webp": {
+      "publicId": "memorica/site/img/holud/cake",
+      "version": "1797929944",
+      "format": "webp",
+      "bytes": 171752,
+      "width": 1600,
+      "height": 980,
+      "sha256": "023a044d40d5a2d21703695a7fd328aefbe37d7888b02af3931998369f57c756"
+    },
+    "assets/img/holud/canopy.webp": {
+      "publicId": "memorica/site/img/holud/canopy",
+      "version": "1797929944",
+      "format": "webp",
+      "bytes": 193850,
+      "width": 1600,
+      "height": 948,
+      "sha256": "5c7e15df6d4c0a989fbd2f3f9f4e29a9aa6922e4ce2ba09b0e17e78b67e709cf"
+    },
+    "assets/img/holud/feed.webp": {
+      "publicId": "memorica/site/img/holud/feed",
+      "version": "1797929945",
+      "format": "webp",
+      "bytes": 266706,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "2fa00a912dd2e984e308bec4e7cbc7c1dd682dfd200a4b6ce87f2c176df15a71"
+    },
+    "assets/img/holud/fruit.webp": {
+      "publicId": "memorica/site/img/holud/fruit",
+      "version": "1797929946",
+      "format": "webp",
+      "bytes": 112158,
+      "width": 1600,
+      "height": 964,
+      "sha256": "7183a757cf955557cc18abd3ee8b674cea9c5961f994559e605f62c25376310c"
+    },
+    "assets/img/holud/group-hearts.webp": {
+      "publicId": "memorica/site/img/holud/group-hearts",
+      "version": "1797929947",
+      "format": "webp",
+      "bytes": 275982,
+      "width": 1600,
+      "height": 958,
+      "sha256": "3554b5fdf74ab62577a085eba65cc5eea3bbcbc560864ebc8cce287feb08a769"
+    },
+    "assets/img/holud/mehendi.webp": {
+      "publicId": "memorica/site/img/holud/mehendi",
+      "version": "1797929948",
+      "format": "webp",
+      "bytes": 259850,
+      "width": 1141,
+      "height": 1600,
+      "sha256": "280ff317bf37a93a3fad74bd05a06320366450b917b3426d93e1079ec6542c0b"
+    },
+    "assets/img/holud/stage.webp": {
+      "publicId": "memorica/site/img/holud/stage",
+      "version": "1797929949",
+      "format": "webp",
+      "bytes": 259850,
+      "width": 1600,
+      "height": 961,
+      "sha256": "9c35ac1b41d9ed68f61c57ab1d13cc83ab73f06019d21144637977a2af2353a6"
+    },
+    "assets/img/video/dance.webp": {
+      "publicId": "memorica/site/img/video/dance",
+      "version": "1797929950",
+      "format": "webp",
+      "bytes": 32064,
+      "width": 1400,
+      "height": 787,
+      "sha256": "eb7a8b05c274d9b9c87406b6276140ac94dd2ff6100834da8745e29840a2910f"
+    },
+    "assets/img/video/entrance-reel.webp": {
+      "publicId": "memorica/site/img/video/entrance-reel",
+      "version": "1797929950",
+      "format": "webp",
+      "bytes": 61660,
+      "width": 787,
+      "height": 1400,
+      "sha256": "3f8b6d2b9226f9ea52c1c7666888c6cb4bf1b784bc778ccc4404cd70afdc41cf"
+    },
+    "assets/img/video/holud-film.webp": {
+      "publicId": "memorica/site/img/video/holud-film",
+      "version": "1797929951",
+      "format": "webp",
+      "bytes": 31624,
+      "width": 1400,
+      "height": 787,
+      "sha256": "8c60cdccd94022b1a1549095c5dc5d803906dc37176b06fc51fe6304761491b4"
+    },
+    "assets/img/video/holud-trailer.webp": {
+      "publicId": "memorica/site/img/video/holud-trailer",
+      "version": "1797929952",
+      "format": "webp",
+      "bytes": 27304,
+      "width": 1400,
+      "height": 787,
+      "sha256": "8c24ee2eea4a3dd868a66f078cb245835b9406610a7c8abe46516417cde3d12c"
+    },
+    "assets/img/video/trailer-2.webp": {
+      "publicId": "memorica/site/img/video/trailer-2",
+      "version": "1797929953",
+      "format": "webp",
+      "bytes": 29934,
+      "width": 1400,
+      "height": 787,
+      "sha256": "52dd3680ef1dcf649fb86c75c85d79024461817eb1d3c0fd6082b8ebb5d945ab"
+    },
+    "assets/img/video/welcome-reel.webp": {
+      "publicId": "memorica/site/img/video/welcome-reel",
+      "version": "1797929953",
+      "format": "webp",
+      "bytes": 87992,
+      "width": 700,
+      "height": 1400,
+      "sha256": "5c6ec0d7dadce3fd780a2693f2fe16398c456341ba28d3f39f4f9e5ed2f745c8"
+    },
+    "assets/img/wedding/card.webp": {
+      "publicId": "memorica/site/img/wedding/card",
+      "version": "1797929954",
+      "format": "webp",
+      "bytes": 121918,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "046a3153868387aa0ecf9f886cb9b125b7e44c788ee81c96be6c6e5040b7cc75"
+    },
+    "assets/img/wedding/couple-sofa.webp": {
+      "publicId": "memorica/site/img/wedding/couple-sofa",
+      "version": "1797929955",
+      "format": "webp",
+      "bytes": 111620,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "59b29d59649067b06d6ffff2bdc2d4a7f471ec199e0d2b661347aa7eb0471732"
+    },
+    "assets/img/wedding/couple-stage-wide.webp": {
+      "publicId": "memorica/site/img/wedding/couple-stage-wide",
+      "version": "1797929956",
+      "format": "webp",
+      "bytes": 128400,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "e69475cfb72d1e6961565b3bef002e5ba411a889604f101a165a66739d332bcd"
+    },
+    "assets/img/wedding/couple-stage.webp": {
+      "publicId": "memorica/site/img/wedding/couple-stage",
+      "version": "1797929957",
+      "format": "webp",
+      "bytes": 122056,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "973adcf3a5c9d7b83f93528aedb2e3693720e564878db47c08f83cb51355cf68"
+    },
+    "assets/img/wedding/feeding.webp": {
+      "publicId": "memorica/site/img/wedding/feeding",
+      "version": "1797929958",
+      "format": "webp",
+      "bytes": 111440,
+      "width": 1600,
+      "height": 1067,
+      "sha256": "261785af0a2841c45f9635cc9a91fee01ba9efcf84ed405f08df7a9cb45d1d7d"
+    },
+    "assets/img/wedding/field.webp": {
+      "publicId": "memorica/site/img/wedding/field",
+      "version": "1797929959",
+      "format": "webp",
+      "bytes": 119154,
+      "width": 1302,
+      "height": 1600,
+      "sha256": "d01a822301eecbaa44ab3049aa0a3159151db3a15e38091d038b5ec4e96fcb8b"
+    },
+    "assets/img/wedding/garden.webp": {
+      "publicId": "memorica/site/img/wedding/garden",
+      "version": "1797929959",
+      "format": "webp",
+      "bytes": 29002,
+      "width": 960,
+      "height": 595,
+      "sha256": "4d37f223155eea6c6aa541ed5c5c27874751d43d22389608f8c357b166326c1a"
+    },
+    "assets/img/wedding/hands.webp": {
+      "publicId": "memorica/site/img/wedding/hands",
+      "version": "1797929960",
+      "format": "webp",
+      "bytes": 20574,
+      "width": 960,
+      "height": 593,
+      "sha256": "1b82773a62cf724f3535f9303fd46b5bffc491a26896461ada1c1d06a85d5f83"
+    },
+    "assets/img/wedding/portrait.webp": {
+      "publicId": "memorica/site/img/wedding/portrait",
+      "version": "1797929961",
+      "format": "webp",
+      "bytes": 168116,
+      "width": 1206,
+      "height": 1600,
+      "sha256": "cd8cea25f1c89a4ec9f3e7f487924b9c452e97217e7433f1e0dec60ce03f3f89"
+    },
+    "assets/img/wedding/signing.webp": {
+      "publicId": "memorica/site/img/wedding/signing",
+      "version": "1797929962",
+      "format": "webp",
+      "bytes": 106668,
+      "width": 1067,
+      "height": 1600,
+      "sha256": "17df53799428bc9ad4468fdda4547c73ebdc6e68256c1b4de5e1a964f19f9e49"
+    },
+    "assets/img/wedding/veil.webp": {
+      "publicId": "memorica/site/img/wedding/veil",
+      "version": "1797929962",
+      "format": "webp",
+      "bytes": 72562,
+      "width": 1206,
+      "height": 1600,
+      "sha256": "5f4d165167c955431d48170d7ef143f6f40cfd7449eb805b50b777e1ae57ce94"
+    },
+    "assets/img/xl/canopy.webp": {
+      "publicId": "memorica/site/img/xl/canopy",
+      "version": "1797929963",
+      "format": "webp",
+      "bytes": 478516,
+      "width": 2560,
+      "height": 1518,
+      "sha256": "fda0ac0b007154f32ae07d6985e4348efbb4a8315f37eda1e414184bc028b974"
+    },
+    "assets/img/xl/card.webp": {
+      "publicId": "memorica/site/img/xl/card",
+      "version": "1797929965",
+      "format": "webp",
+      "bytes": 260142,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "bc43ad8364e2ba6e26ef02163b4ed06d75e577c68a663bdd89a1cf154dfd8c62"
+    },
+    "assets/img/xl/couple-stage-wide.webp": {
+      "publicId": "memorica/site/img/xl/couple-stage-wide",
+      "version": "1797929966",
+      "format": "webp",
+      "bytes": 251630,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "4a90c0c976c15ef8deb934ecd6aff9edbcceb8caf9123010bab1b6d2bd1dd553"
+    },
+    "assets/img/xl/grand-opening.webp": {
+      "publicId": "memorica/site/img/xl/grand-opening",
+      "version": "1797929967",
+      "format": "webp",
+      "bytes": 177530,
+      "width": 2180,
+      "height": 1980,
+      "sha256": "a416395ed8eb8ff9c577b14c0a97ce065255a1ea9ec760466967c2450da50cef"
+    },
+    "assets/img/xl/group-hearts.webp": {
+      "publicId": "memorica/site/img/xl/group-hearts",
+      "version": "1797929968",
+      "format": "webp",
+      "bytes": 618882,
+      "width": 2560,
+      "height": 1533,
+      "sha256": "824fe38127ee52166b8ecb07ebcfc685424d1a0fdc2c58e6f1f5231e7d3094a6"
+    },
+    "assets/img/xl/hero-assembly.webp": {
+      "publicId": "memorica/site/img/xl/hero-assembly",
+      "version": "1797929969",
+      "format": "webp",
+      "bytes": 224586,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "1a85d164e0cf03d0ca8dec98d7173389810ce3f07dd63d813d18a9f27bc66398"
+    },
+    "assets/img/xl/hero-bike.webp": {
+      "publicId": "memorica/site/img/xl/hero-bike",
+      "version": "1797929970",
+      "format": "webp",
+      "bytes": 365128,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "e42ab7f2a66b17f6770827b0f8ff32263290de128947a9bd96b10710c95b8248"
+    },
+    "assets/img/xl/hero-bride-friend.webp": {
+      "publicId": "memorica/site/img/xl/hero-bride-friend",
+      "version": "1797929972",
+      "format": "webp",
+      "bytes": 438964,
+      "width": 2560,
+      "height": 1706,
+      "sha256": "4f2202768b092cecfee1d4d09007952daa0fae01a57fc907c7dcec078f1367a5"
+    },
+    "assets/img/xl/hero-couple-stage.webp": {
+      "publicId": "memorica/site/img/xl/hero-couple-stage",
+      "version": "1797929972",
+      "format": "webp",
+      "bytes": 250524,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "634fcb17aa225273ca0f7866862a12727077cde84db164dabf4fc854da6ff80f"
+    },
+    "assets/img/xl/hero-feeding.webp": {
+      "publicId": "memorica/site/img/xl/hero-feeding",
+      "version": "1797929973",
+      "format": "webp",
+      "bytes": 220346,
+      "width": 2560,
+      "height": 1707,
+      "sha256": "59af0e93b97fac64b3025dd351540a5282563626ad9aee3957cbe169eb23d0d6"
+    }
+  },
+  "videos": {
+    "15HAw9bVOr6lIb6bHJoDZkybvjzrXNOB1": {
+      "publicId": "memorica/site/video/wedding-trailer-2",
+      "version": "1797930107",
+      "format": "mp4",
+      "bytes": 94128119,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "db118aae050d15ccd8e6a9f4bd81b6df3374d39c9f9d75a4d1e3ec56c4d86797",
+      "durationS": 181.18,
+      "source": {
+        "name": "Imroj Weding/Video/Wedding Trailer 02.mp4",
+        "bytes": 230551798
+      }
+    },
+    "1BJ6xAglprW7zOfT1JbHdQc832K9C0C8z": {
+      "publicId": "memorica/site/video/civic-spark-documentary",
+      "version": "1797930179",
+      "format": "mp4",
+      "bytes": 63913744,
+      "width": 1536,
+      "height": 864,
+      "sha256": "76f5844274aeece2d3e6d21d5b6c58473baa5ab1ab84db52ee0111eec35fa453",
+      "durationS": 115.22,
+      "source": {
+        "name": "Civic Spark/Documentary/Documentry_1.mp4",
+        "bytes": 581388970
+      }
+    },
+    "1hAe0cXZrOnBTzxBB1WdtTxKM6oco6ZDo": {
+      "publicId": "memorica/site/video/reel-grand-entrance",
+      "version": "1797929990",
+      "format": "mp4",
+      "bytes": 16801489,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "fa0356a451c268d92a2a52468201cfb0f669babb000306d75ce3c6c1dee4f198",
+      "durationS": 21.07,
+      "source": {
+        "name": "Imroj Weding/Video/IMG_0428.MOV",
+        "bytes": 34616982
+      }
+    },
+    "1MSWQN6ijAk3I_4yhyaUgVoudhaMbV5_M": {
+      "publicId": "memorica/site/video/reel-welcome-to-the-wedding",
+      "version": "1797929982",
+      "format": "mp4",
+      "bytes": 19152747,
+      "width": 960,
+      "height": 1920,
+      "sha256": "0dd694bcb7652bacf258d3dc89398f4e3846bafa6780f59ffd514fdf9bd02de0",
+      "durationS": 26.78,
+      "source": {
+        "name": "Imroj Weding/Video/copy_7A599847-BA9C-4053-B106-3E73ABC86C17.mov",
+        "bytes": 39358048
+      }
+    },
+    "1oLJvDJ1t7cR_HYECvhh1Cl8-n2BSpwE-": {
+      "publicId": "memorica/site/video/reel-birthday",
+      "version": "1797929997",
+      "format": "mp4",
+      "bytes": 11724444,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "7f3d2a3a1bd1dc98d71e60ce315a8afcc1fdb0d80defa08796d9dc637d2158d7",
+      "durationS": 28.02,
+      "source": {
+        "name": "Birthday Picture for Website/Video/reels/Birthday x Memorica (1).mp4",
+        "bytes": 106805575
+      }
+    },
+    "1qcnHCUgdfEtAvBLg-wMewhAMGfhTrvZh": {
+      "publicId": "memorica/site/video/hdsc-advertisement",
+      "version": "1797930253",
+      "format": "mp4",
+      "bytes": 68700520,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "3e2fcbd815c04cf1bcf316625586b720526bf8a41913523247bf700965b0f0be",
+      "durationS": 95.2,
+      "source": {
+        "name": "Hasib Dream School College 2/Video/HDSC Advertisement.mp4",
+        "bytes": 187126518
+      }
+    },
+    "1T1d8h1_qXSla43Ud_G6Bxbq_3ShVIWAj": {
+      "publicId": "memorica/site/video/wedding-trailer",
+      "version": "1797930072",
+      "format": "mp4",
+      "bytes": 94066862,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "24fe1bb1f28e8ccb824ed81654a5a96489a6a8b995f4d5d4e06946ea1932c0c6",
+      "durationS": 171.2,
+      "source": {
+        "name": "Imroj Weding/Video/Wedding Trailer.mp4",
+        "bytes": 217457810
+      }
+    },
+    "1UtTU_9veQcb8oqOjg-vD-Qc5twYVe7Ie": {
+      "publicId": "memorica/site/video/reel-moyna-cholat-cholat",
+      "version": "1797930033",
+      "format": "mp4",
+      "bytes": 95110589,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "44100d883e4f4a4e7c72dfc2750c5fc7ee0af3c9a3e36d30e4658044b9b2fd10",
+      "durationS": 203.76,
+      "source": {
+        "name": "Hasib Dream School College 1/Video/Moyna Cholat Cholat Chole Re.mp4",
+        "bytes": 252801256
+      }
+    },
+    "1xAD9LYMKWvuymPkmqHn3Rsf65HSj0ucV": {
+      "publicId": "memorica/site/video/holud-trailer",
+      "version": "1797930140",
+      "format": "mp4",
+      "bytes": 87605432,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "92ce70b0df68aae2ff3477946298ff53d0d0a0e623c2e3ecad1e78c6e02dd1e2",
+      "durationS": 121.32,
+      "source": {
+        "name": "Imroj Weding/Video/Holud Trailer Crection.mp4",
+        "bytes": 155634838
+      }
+    }
+  },
+  "youtube": {}
+}

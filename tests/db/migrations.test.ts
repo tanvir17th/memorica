@@ -42,6 +42,15 @@ describe("migrations", () => {
   });
 
   it("down one step reverts only the latest migration", async () => {
+    const variantsColumn = () => query(url, "select 1 from information_schema.columns where table_name = 'media_assets' and column_name = 'variants'");
+    expect(await variantsColumn()).toHaveLength(1);
+    expect(await migrateDown(url, 1)).toEqual(["0002_media_variants"]);
+    expect(await variantsColumn()).toHaveLength(0);
+    expect(await triggers(url)).toEqual(["audit_log_guard_trg", "audit_log_no_truncate"]);
+    expect(await tables(url)).toEqual(EXPECTED_TABLES);
+  });
+
+  it("down a second step removes the audit_log guard", async () => {
     expect(await migrateDown(url, 1)).toEqual(["0001_audit_log_append_only"]);
     expect(await triggers(url)).toEqual([]);
     expect(await tables(url)).toEqual(EXPECTED_TABLES);
@@ -51,7 +60,7 @@ describe("migrations", () => {
 
   it("down all leaves an empty schema (no tables, enums or functions)", async () => {
     await migrateUp(url);
-    expect(await migrateDown(url, Infinity)).toEqual(["0001_audit_log_append_only", "0000_init"]);
+    expect(await migrateDown(url, Infinity)).toEqual(["0002_media_variants", "0001_audit_log_append_only", "0000_init"]);
     expect(await tables(url)).toEqual([]);
     expect(await enumCount(url)).toBe(0);
     expect((await migrationStatus(url)).every((m) => !m.applied)).toBe(true);

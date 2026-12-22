@@ -441,7 +441,7 @@
     stage.style.animation = 'none'; void stage.offsetWidth; stage.style.animation = '';
     if (it.video) {
       var f = document.createElement('iframe');
-      f.src = 'https://drive.google.com/file/d/' + it.video + '/preview';
+      f.src = /^https:\/\//.test(it.video) ? it.video : 'https://drive.google.com/file/d/' + it.video + '/preview';
       f.allow = 'autoplay; fullscreen';
       f.setAttribute('allowfullscreen', '');
       f.title = it.caption || 'Memorica video';

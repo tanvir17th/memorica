@@ -12,7 +12,7 @@ type Clip = PageProps<"gallery">["reels"][number];
 /** A reel or a film: poster image that opens the video in the lightbox. */
 function ClipButton({ clip, className, group }: { clip: Clip; className: string; group: "reels" | "videos" }) {
   return (
-    <button type="button" className={className} data-lightbox={group} data-video={clip.video.id} data-vertical={clip.video.vertical ? "" : undefined} data-caption={clip.caption} data-cursor="Play" data-reveal="">
+    <button type="button" className={className} data-lightbox={group} data-video={clip.video.src} data-vertical={clip.video.vertical ? "" : undefined} data-caption={clip.caption} data-cursor="Play" data-reveal="">
       <img src={clip.poster.src} alt={clip.poster.alt} loading="lazy" />
       <span className="play" aria-hidden="true" />
       <span className="media-info"><span>{clip.kicker}</span><b>{clip.title}</b></span>

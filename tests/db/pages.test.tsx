@@ -9,7 +9,6 @@ import * as cheerio from "cheerio";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import { migrateUp } from "@/db/migrator";
@@ -17,15 +16,9 @@ import { seedDatabase } from "@/seed/seed";
 import { ContentError, loadContent, type Content } from "@/data/load";
 import { MediaError } from "@/data/media";
 import { pages } from "@/data/pages";
-import { SiteLayout } from "@/components/site/SiteLayout";
-import HomeView from "@/views/home";
-import EventsView, { subEventsJson } from "@/views/events";
-import GalleryView from "@/views/gallery";
-import ServicesView from "@/views/services";
-import JourneyView from "@/views/journey";
-import AboutView from "@/views/about";
-import ContactView from "@/views/contact";
+import { subEventsJson } from "@/views/events";
 import { freshTestDatabase } from "./helpers";
+import { render } from "./render";
 
 let url: string;
 
@@ -52,18 +45,7 @@ async function withChanges<T>(sql: string[], fn: (c: Content) => T | Promise<T>)
   }
 }
 
-const VIEWS = {
-  index: HomeView, events: EventsView, gallery: GalleryView, services: ServicesView,
-  journey: JourneyView, about: AboutView, contact: ContactView,
-} as const;
-
-/** Renders a page (header, menu, content, footer) the way the site does. */
-function render(page: keyof typeof VIEWS, c: Content) {
-  const props = pages[page](c);
-  const View = VIEWS[page] as (p: typeof props) => React.ReactNode;
-  return cheerio.load(renderToStaticMarkup(<SiteLayout site={props.site}><View {...props} /></SiteLayout>));
-}
-const page = (page: keyof typeof VIEWS, sql: string[] = []) => withChanges(sql, (c) => render(page, c));
+const page = (p: Parameters<typeof render>[0], sql: string[] = []) => withChanges(sql, (c) => render(p, c));
 const texts = ($: cheerio.CheerioAPI, sel: string) => $(sel).map((_, e) => $(e).text()).get();
 
 describe("pages read from the database", () => {

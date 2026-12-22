@@ -8,12 +8,24 @@
  *   a visitor sees on arrival.
  * Playwright's `animations: "disabled"` fast-forwards CSS transitions so both
  * sides are captured in their final state.
+ *
+ * Two retries: some captures land in a second rendering of small text (a fixed
+ * alternative: e.g. the mobile journey full page is then always exactly 3630 px
+ * apart; only text lines differ, never images). It happens with and without
+ * Cloudinary and predates Sprint 4. How often depends on the machine: about once
+ * in 30 runs when idle, but 2–5 captures per run of 48 when it is busy, and then
+ * the same capture can flake twice in a row (seen on 2026-12-22 with both the
+ * Cloudinary and the local-images build). A real difference fails every attempt;
+ * a passed retry is reported as "flaky", so it stays visible.
  */
 import { expect, test, type Browser, type BrowserContextOptions } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
+import { routeMedia } from "./media";
 import { PAGES, routeCdn, settle, url, VIEWPORTS } from "./sites";
+
+test.describe.configure({ retries: 2 });
 
 /** Allowed share of differing pixels (anti-aliasing noise only). */
 const MAX_DIFF_RATIO = 0.0005;
@@ -21,6 +33,7 @@ const MAX_DIFF_RATIO = 0.0005;
 async function shoot(browser: Browser, opts: BrowserContextOptions, target: "legacy" | "next", page: (typeof PAGES)[number], fullPage: boolean) {
   const context = await browser.newContext(opts);
   await routeCdn(context);
+  await routeMedia(context);
   const p = await context.newPage();
   await p.goto(url(target, page), { waitUntil: "load" });
   await settle(p, { eagerImages: fullPage });
