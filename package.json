@@ -24,7 +24,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "gsap": "3.12.5",
