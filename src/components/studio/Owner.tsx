@@ -1,10 +1,11 @@
 "use client";
 /** Owner screens: admins (FR-105, FR-106) and the audit log (FR-134). */
 import { useState, type FormEvent } from "react";
+import { dateTime } from "@/admin/time";
 import { api } from "./api";
 
 type User = { id: string; name: string; email: string; role: "owner" | "editor"; status: "active" | "disabled" | "invited"; twoFactorEnabled: boolean; lastLoginAt: string | null; createdAt: string };
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "never");
+const when = (iso: string | null) => dateTime(iso, "never");
 
 export function Users({ base, csrf, me, initial }: { base: string; csrf: string; me: string; initial: User[] }) {
   const [users, setUsers] = useState(initial);
@@ -34,7 +35,7 @@ export function Users({ base, csrf, me, initial }: { base: string; csrf: string;
     setBusy(false);
     if (r.ok) {
       form.reset();
-      setMessage({ ok: true, text: "Invitation ready. Until email is set up (Sprint 6), copy the link from the Outbox and send it yourself." });
+      setMessage({ ok: true, text: "Invitation sent. If email sending isn’t set up yet, copy the link from the Outbox and send it yourself." });
       await reload();
     } else {
       setErrors((r.error.fields as Record<string, string>) ?? {});

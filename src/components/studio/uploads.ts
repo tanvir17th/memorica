@@ -1,12 +1,15 @@
 "use client";
 /**
  * Sending a file (FR-120, FR-121): checks in the browser first (size, type by
- * the file's first bytes, location data in videos), then signed parameters
- * from the server, then straight to Cloudinary (in pieces above 20 MB), then
- * the server checks what arrived. The browser checks only save time; the
- * server repeats every one of them.
+ * the file's first bytes), then signed parameters from the server, then
+ * straight to Cloudinary (in pieces above 20 MB), then the server checks what
+ * arrived. Videos have their metadata boxes blanked first (location data,
+ * BR-112; same size, no re-encoding, see src/admin/mp4-location.ts); Cloudinary
+ * clears the metadata of pictures on arrival. The browser checks only save
+ * time; the server repeats every one of them on the stored file.
  */
 import { imageSize } from "@/admin/image-size";
+import { stripMp4Location } from "@/admin/mp4-location";
 import type { MediaView } from "@/server/media/library";
 import { api } from "./api";
 
@@ -35,22 +38,6 @@ export async function sniff(file: Blob): Promise<"jpg" | "png" | "webp" | "avif"
   return null;
 }
 
-/** Looks for the QuickTime/MP4 location tags phones write ("©xyz", com.apple.quicktime.location). */
-export async function videoHasLocation(file: Blob): Promise<boolean> {
-  const needles = [[0xa9, 0x78, 0x79, 0x7a], [...new TextEncoder().encode("quicktime.location")]];
-  const step = 8 * MB;
-  for (let start = 0; start < file.size; start += step) {
-    const b = new Uint8Array(await file.slice(start, Math.min(file.size, start + step + 32)).arrayBuffer());
-    for (const n of needles) {
-      outer: for (let i = 0; i <= b.length - n.length; i++) {
-        for (let j = 0; j < n.length; j++) if (b[i + j] !== n[j]) continue outer;
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
 type Checked = { kind: "image" | "video"; type: string; width?: number; height?: number };
 
 export async function checkFile(file: File): Promise<Checked | { error: string }> {
@@ -60,9 +47,6 @@ export async function checkFile(file: File): Promise<Checked | { error: string }
   const kind = real === "mp4" ? "video" : "image";
   if (file.size > CLIENT_LIMITS[kind]) {
     return { error: `${file.name} is ${mb(file.size)}; ${kind === "image" ? "pictures" : "videos"} can be at most ${mb(CLIENT_LIMITS[kind])}.${kind === "video" ? " Put longer films on YouTube (unlisted) and add the link instead." : ""}` };
-  }
-  if (kind === "video" && (await videoHasLocation(file))) {
-    return { error: `${file.name} contains location data. Export it again without location (most editing apps do) and upload that.` };
   }
   const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", mp4: "video/mp4" }[real];
   if (kind === "image") {
@@ -101,6 +85,16 @@ const cloudError = (body: string) => {
 export async function uploadFile(base: string, csrf: string, file: File, onProgress: (f: number) => void, signal?: AbortSignal): Promise<UploadOutcome> {
   const checked = await checkFile(file);
   if ("error" in checked) return { ok: false, error: checked.error };
+  let body: Blob = file;
+  if (checked.kind === "video") {
+    const stripped = await stripMp4Location(file);
+    if (!stripped.ok) {
+      return { ok: false, error: stripped.reason === "gps-track"
+        ? `${file.name} has a GPS track (action cameras and some apps record one). Export it again without it and upload that.`
+        : `${file.name} couldn't be read as a standard MP4 video. Export it again as MP4 (H.264) and upload that.` };
+    }
+    body = stripped.blob;
+  }
   const start = await api<Start>(base, csrf, "POST", "media/uploads", {
     kind: checked.kind, name: file.name, size: file.size, type: checked.type,
     ...(checked.width && checked.height ? { width: checked.width, height: checked.height } : {}),
@@ -115,13 +109,13 @@ export async function uploadFile(base: string, csrf: string, file: File, onProgr
   };
   try {
     if (file.size <= chunkAbove) {
-      const r = await post(uploadUrl, formFor(file), {}, (n) => onProgress(Math.min(0.98, n / file.size)), signal);
+      const r = await post(uploadUrl, formFor(body), {}, (n) => onProgress(Math.min(0.98, n / body.size)), signal);
       if (r.status < 200 || r.status >= 300) throw new Error(cloudError(r.body) ?? `Cloudinary refused the file (HTTP ${r.status}).`);
     } else {
       const uploadId = crypto.randomUUID().replace(/-/g, "");
       for (let from = 0; from < file.size; from += chunkBytes) {
         const to = Math.min(file.size, from + chunkBytes) - 1;
-        const r = await post(uploadUrl, formFor(file.slice(from, to + 1)), {
+        const r = await post(uploadUrl, formFor(body.slice(from, to + 1)), {
           "X-Unique-Upload-Id": uploadId, "Content-Range": `bytes ${from}-${to}/${file.size}`,
         }, (n) => onProgress(Math.min(0.98, (from + n) / file.size)), signal);
         if (r.status < 200 || r.status >= 300) throw new Error(cloudError(r.body) ?? `Cloudinary refused the file (HTTP ${r.status}).`);

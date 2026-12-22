@@ -437,6 +437,9 @@ export const contactSubmissions = pgTable(
   },
   (t) => [
     index("contact_submissions_status_idx").on(t.status, t.createdAt),
+    /** Sprint 6: rate limits per sender (BR-119 style, see src/server/contact). */
+    index("contact_submissions_ip_idx").on(t.ipHash, t.createdAt),
+    index("contact_submissions_email_idx").on(sql`lower(${t.email})`, t.createdAt),
     check("contact_submissions_name_len", sql`char_length(${t.name}) between 1 and 120`),
     check("contact_submissions_email_len", sql`char_length(${t.email}) between 3 and 254`),
     check("contact_submissions_message_len", sql`char_length(${t.message}) between 1 and 5000`),
@@ -519,10 +522,19 @@ export const emailOutbox = pgTable(
     createdAt: tstz("created_at").notNull().defaultNow(),
     sentAt: tstz("sent_at"),
     error: text("error"),
+    /** Sprint 6: delivery through Resend, with retries. */
+    replyTo: text("reply_to"),
+    submissionId: uuid("submission_id").references(() => contactSubmissions.id, { onDelete: "cascade" }),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: tstz("next_attempt_at"),
+    lastAttemptAt: tstz("last_attempt_at"),
+    providerId: text("provider_id"),
   },
   (t) => [
     index("email_outbox_created_idx").on(t.createdAt),
-    check("email_outbox_kind_check", sql`${t.kind} in ('password_reset', 'invite', 'security_alert')`),
+    index("email_outbox_pending_idx").on(t.nextAttemptAt).where(sql`${t.sentAt} is null`),
+    index("email_outbox_submission_idx").on(t.submissionId),
+    check("email_outbox_kind_check", sql`${t.kind} in ('password_reset', 'invite', 'security_alert', 'contact_notification', 'contact_confirmation')`),
   ],
 );
 

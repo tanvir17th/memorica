@@ -7,13 +7,14 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { MediaView } from "@/server/media/library";
 import type { Usage } from "@/server/media/usages";
 import { encodeId } from "@/admin/routes";
+import { dateTime } from "@/admin/time";
 import { api } from "./api";
 import { Dialog } from "./Dialog";
 import { MediaThumb } from "./Fields";
 import { ACCEPT, uploadFile } from "./uploads";
 
 const kb = (n: number | null) => (n == null ? "" : n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = (iso: string) => dateTime(iso);
 const kindLabel = (m: MediaView) => (m.kind === "image" ? "Picture" : m.kind === "video" ? "Video" : m.provider === "youtube" ? "YouTube" : "Drive video");
 
 /* --------------------------------------------------------------- uploader */

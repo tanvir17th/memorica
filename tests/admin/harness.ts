@@ -19,8 +19,9 @@ import { csrfToken } from "@/server/csrf";
 import { dispatch } from "@/server/http";
 import { ROUTES } from "@/server/routes";
 import { setRefresher, type RefreshResult } from "@/server/content/revalidate";
-import { setCloud, type Cloud, type CloudResource, type ResourceType } from "@/server/media/cloud";
+import { CloudError, setCloud, type Cloud, type CloudResource, type ResourceType } from "@/server/media/cloud";
 import { freshTestDatabase } from "../db/helpers";
+import { MINIMAL_MP4 } from "./media-fixtures";
 
 export const ORIGIN = "http://localhost:4403";
 export const TEST_ADMIN_PATH = "studio-test-path-x7";
@@ -37,6 +38,8 @@ export function testEnv() {
   delete process.env.CLOUDINARY_UPLOAD_URL;
   delete process.env.CLOUDINARY_DELIVERY_URL;
   delete process.env.REVALIDATE_ORIGIN;
+  // Never real email: the sending tests pass their own settings and a local stand-in for Resend.
+  for (const k of ["RESEND_API_KEY", "RESEND_API_URL", "EMAIL_FROM", "CONTACT_TO_EMAIL"]) delete process.env[k];
 }
 
 export type TestDb = { url: string; db: Database; pool: Pool; close: () => Promise<void> };
@@ -74,7 +77,8 @@ export const MAGIC: Record<string, number[]> = {
   html: [...Buffer.from("<html><script>")],
 };
 
-export type FakeFile = Omit<CloudResource, "publicId" | "resourceType" | "version"> & { head: number[] };
+/** `content`: the whole stored file, for the location checks (defaults to just `head`). */
+export type FakeFile = Omit<CloudResource, "publicId" | "resourceType" | "version"> & { head: number[]; content?: Uint8Array };
 
 export class FakeCloud implements Cloud {
   cloudName = "test-cloud";
@@ -90,10 +94,14 @@ export class FakeCloud implements Cloud {
   }
   /** What "the browser uploaded" under a public id. */
   put(type: ResourceType, publicId: string, file: Partial<FakeFile> & { format: string }) {
+    // Videos are a small valid MP4 unless a test gives other contents (the location check reads the file's structure).
+    const content = file.content ?? (file.format === "mp4" ? MINIMAL_MP4 : undefined);
     this.files.set(publicId, {
-      type, bytes: 1000, width: 2400, height: 1600, duration: null, metadata: {}, head: MAGIC[file.format] ?? MAGIC.jpg, ...file,
+      type, bytes: content?.length ?? 1000, width: 2400, height: 1600, duration: null, metadata: {},
+      head: content ? [...content.slice(0, 16)] : MAGIC[file.format] ?? MAGIC.jpg, content, ...file,
     });
   }
+  failRead = false;
   async resource(type: ResourceType, publicId: string): Promise<CloudResource | null> {
     const f = this.files.get(publicId);
     if (!f || f.type !== type) return null;
@@ -101,6 +109,13 @@ export class FakeCloud implements Cloud {
   }
   async firstBytes(_type: ResourceType, publicId: string) {
     return new Uint8Array(this.files.get(publicId)?.head ?? []);
+  }
+  reads: string[] = [];
+  async read(_type: ResourceType, publicId: string, _version: string, _format: string, start: number, end: number) {
+    if (this.failRead) throw new CloudError("Cloudinary download: HTTP 503");
+    const f = this.files.get(publicId);
+    this.reads.push(`${publicId}:${start}-${end}`);
+    return (f?.content ?? new Uint8Array(f?.head ?? [])).slice(start, end);
   }
   async destroy(_type: ResourceType, publicId: string): Promise<"ok" | "not found"> {
     if (!publicId.startsWith("memorica/site/")) throw new Error(`refused ${publicId}`);

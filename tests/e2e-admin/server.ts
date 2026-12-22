@@ -9,7 +9,8 @@
  *    with test-only settings.
  * Only TEST_DATABASE_URL is read from .env.local; every setting the site
  * reads is given a test value here, so Next's own .env.local loading can't
- * bring in Neon, the real admin address, secrets or Cloudinary keys.
+ * bring in Neon, the real admin address, secrets, Cloudinary keys or the
+ * Resend key (no email is ever sent from a test).
  * Builds into .next, like the parity suite: run the two suites one after
  * the other, not at the same time.
  */
@@ -65,6 +66,11 @@ async function main() {
     CLOUDINARY_API_SECRET: "test-secret",
     CLOUDINARY_URL: "cloudinary://test-key:test-secret@test-cloud",
     CLOUDINARY_UPLOAD_URL: "http://127.0.0.1:9",
+    // No email is sent: emails wait in the Outbox (an empty value also stops Next loading one from .env.local).
+    RESEND_API_KEY: "",
+    RESEND_API_URL: "",
+    EMAIL_FROM: "",
+    CONTACT_TO_EMAIL: "",
   };
   await run("npx", ["next", "build"], env);
   await run("npx", ["next", "start", "-p", String(PORT)], env);

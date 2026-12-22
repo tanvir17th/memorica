@@ -31,7 +31,6 @@
   },
   "dependencies": {
     "@noble/hashes": "^2.5.1",
-    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "gsap": "3.12.5",
     "lenis": "1.1.13",

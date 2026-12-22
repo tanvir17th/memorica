@@ -9,6 +9,7 @@
  * tests/db/helpers.ts), so it can never touch Neon or the dev database.
  */
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { config } from "dotenv";
 import { migrateUp } from "../../src/db/migrator";
 import { applyMediaManifest, readManifest } from "../../src/seed/media-manifest";
@@ -38,7 +39,13 @@ async function main() {
     const media = await applyMediaManifest(url, MANIFEST);
     console.log(`[e2e] media on ${MANIFEST.cloudName}${readManifest() ? "" : " (made-up manifest: nothing uploaded yet)"}: ${media.images} images, ${media.videos} videos, ${media.youtube} YouTube films`);
   }
-  const env = { ...process.env, DATABASE_URL: url, CLOUDINARY_CLOUD_NAME: MANIFEST.cloudName };
+  // Never Neon, and never real email: the contact form's emails wait in the test database's outbox.
+  const env = {
+    ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url, CLOUDINARY_CLOUD_NAME: MANIFEST.cloudName,
+    RESEND_API_KEY: "", RESEND_API_URL: "", EMAIL_FROM: "", CONTACT_TO_EMAIL: "",
+    // Test-only admin address and secret (the contact form hashes IPs and seals emails with it).
+    ADMIN_PATH: "studio-test-path-x7", AUTH_SECRET: randomBytes(32).toString("base64url"),
+  };
   await run("npx", ["next", "build"], env);
   await run("npx", ["next", "start", "-p", "4402"], env);
 }

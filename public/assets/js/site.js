@@ -661,24 +661,15 @@
       ];
       var mail = 'mailto:' + FORM_TO + '?subject=' + encodeURIComponent('Consultation request — ' + v('eventType') + ' — ' + v('name')) + '&body=' + encodeURIComponent(lines.join('\n'));
 
+      // Sprint 6: requests go to the site's own backend, which stores them and
+      // emails the team and a confirmation to the visitor.
       var payload = {
-        _subject: 'New booking request — ' + v('eventType') + ' — ' + v('name'),
-        _replyto: v('email'),
-        _template: 'table',
-        _captcha: 'false',
-        _autoresponse: 'Thank you for contacting Memorica! We’ve received your request for “' + v('eventType') + '” and a member of our team will get back to you within 24 hours. — Team Memorica · hello@memorica.events · +880 1761-684968',
-        'Name': v('name'),
-        'Email': v('email'),
-        'Phone': v('phone') || '—',
-        'Event type': v('eventType'),
-        'Preferred date': v('date') || '—',
-        'Estimated guests': v('guests') || '—',
-        'Best time to call': v('time') || '—',
-        'Message': v('message'),
-        'Sent from': location.href
+        name: v('name'), email: v('email'), phone: v('phone'), eventType: v('eventType'),
+        date: v('date'), guests: v('guests'), time: v('time'), message: v('message'),
+        sub: sub || '', sourceUrl: location.href, _honey: v('_honey')
       };
 
-      fetch('https://formsubmit.co/ajax/' + FORM_TO, {
+      fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)

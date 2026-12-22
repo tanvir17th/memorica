@@ -13,6 +13,8 @@ import { loadContent } from "@/data/load";
 import { toImg } from "@/data/media";
 import type { MediaView } from "@/server/media/library";
 import { IMAGE_INCOMING, youtubeId } from "@/server/media/upload";
+import { stripMp4Location } from "@/admin/mp4-location";
+import { ascii, box, concat, fixture, mp4, png, track, XMP_GPS, zTXt } from "./media-fixtures";
 import { renderHtml, type ViewKey } from "../db/render";
 import { adminDatabase, fakeCloud, fakeRefresher, MAGIC, refreshCalls, signedIn, type AdminClient, type FakeCloud, type FakeFile, type TestDb } from "./harness";
 
@@ -78,7 +80,7 @@ describe("starting an upload (FR-120, SEC-109)", () => {
       public_id: `memorica/site/uploads/${r.body.id}`, asset_folder: "memorica/site/uploads", overwrite: "false", unique_filename: "false",
       allowed_formats: "jpg,png,webp,avif", transformation: IMAGE_INCOMING, tags: "memorica,memorica-admin", api_key: "test-key", signature: "sig",
     });
-    expect(IMAGE_INCOMING).toBe("c_limit,w_4000,h_4000,q_90");
+    expect(IMAGE_INCOMING).toBe("c_limit,w_4000,h_4000,q_90,fl_force_strip");
     expect(cloud.signed.at(-1)).toEqual(Object.fromEntries(Object.entries(r.body.fields).filter(([k]) => !["timestamp", "api_key", "signature"].includes(k))));
     const a = await row(r.body.id);
     expect(a).toMatchObject({ status: "processing", originalName: "Wedding photo.jpg", provider: "cloudinary", kind: "image" });
@@ -149,7 +151,8 @@ describe("confirming an upload: the server checks what Cloudinary stored", () =>
 
   const rejected: [string, Partial<FakeFile> & { format: string }, RegExp][] = [
     ["TC-020: a .jpg that is really HTML", { format: "jpg", head: MAGIC.html }, /contents don't match its type/],
-    ["TC-021: a picture that still has GPS data", { format: "jpg", metadata: { GPSLatitude: "23.81", GPSLongitude: "90.41" } }, /location \(GPS\)/],
+    ["TC-021: a picture whose stored file still has GPS data", { format: "jpg", content: fixture("gps.jpg") }, /location \(GPS\)/],
+    ["a stored PNG with GPS in compressed XMP", { format: "png", content: png(["IHDR", new Uint8Array(13)], zTXt("XML:com.adobe.xmp", XMP_GPS)) }, /location \(GPS\)/],
     ["a picture over 12,000 px", { format: "png", width: 12_500, height: 3000, head: MAGIC.png }, /12000 px/],
     ["an SVG that got through", { format: "svg" }, /JPEG, PNG, WebP or AVIF/],
   ];
@@ -183,9 +186,44 @@ describe("confirming an upload: the server checks what Cloudinary stored", () =>
     const long = await upload({ kind: "video", file: { format: "mp4", duration: 601, head: MAGIC.mp4 } });
     expect(long.done.status).toBe(422);
     expect(long.done.body.title).toMatch(/at most 10 minutes/);
-    const located = await upload({ kind: "video", file: { format: "mp4", duration: 20, head: MAGIC.mp4, metadata: { "com.apple.quicktime.location.ISO6709": "+23.8+090.4/" } } });
+    const located = await upload({ kind: "video", file: { format: "mp4", duration: 20, content: fixture("phone-location.mp4") } });
     expect(located.done.status).toBe(422);
-    expect(located.done.body.title).toMatch(/location data/);
+    expect(located.done.body.title).toMatch(/contains location data/);
+    expect(cloud.destroyed).toContain(located.publicId);
+  });
+
+  it("BR-112: videos are judged by the stored file, not Cloudinary's report (which lists no location for videos)", async () => {
+    // What the admin's browser sends after blanking the metadata boxes.
+    const stripped = await stripMp4Location(new Blob([fixture("phone-location.mp4")]));
+    if (!stripped.ok) throw new Error("strip failed");
+    const clean = await upload({ kind: "video", file: { format: "mp4", duration: 1, content: new Uint8Array(await stripped.blob.arrayBuffer()) } });
+    expect(clean.done.status, clean.done.text).toBe(200);
+    expect(cloud.reads.some((r) => r.startsWith(clean.publicId))).toBe(true);
+
+    const gopro = await upload({ kind: "video", file: { format: "mp4", duration: 3, content: mp4({ moov: [track("gpmd")] }) } });
+    expect(gopro.done.status).toBe(422);
+    expect(gopro.done.body.title).toMatch(/GPS track/);
+    const odd = await upload({ kind: "video", file: { format: "mp4", duration: 3, content: concat(box("ftyp", ascii("isom")), box("mdat", new Uint8Array(32))) } });
+    expect(odd.done.status).toBe(422);
+    expect(odd.done.body.title).toMatch(/couldn't be checked for location/);
+  });
+
+  it("BR-112: a picture Cloudinary reports GPS for, whose stored file is clean, is kept (the report describes the upload)", async () => {
+    const u = await upload({ file: { format: "jpg", content: fixture("clean.jpg"), metadata: { GPSLatitude: "1 deg 2' 3\" N" } } });
+    expect(u.done.status, u.done.text).toBe(200);
+    expect(u.done.body.item.status).toBe("ready");
+  });
+
+  it("if the stored file can't be read back for the location check, the upload stays open (502, try again)", async () => {
+    cloud.failRead = true;
+    try {
+      const u = await upload({ file: { format: "jpg", content: fixture("clean.jpg") } });
+      expect(u.done.status).toBe(502);
+      expect((await row(u.id)).status).toBe("processing");
+      expect(cloud.destroyed).not.toContain(u.publicId);
+    } finally {
+      cloud.failRead = false;
+    }
   });
 
   it("TC-022: a cancelled or broken upload leaves no half file: abandoned or stale uploads end up failed", async () => {

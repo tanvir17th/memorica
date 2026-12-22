@@ -4,7 +4,8 @@
  *
  * Decisions on the SRS's open points (OQ-104), see docs/DECISIONS.md:
  * Editors may publish; chapters (categories) and site-wide settings are
- * Owner-only, like users, purge and the audit log.
+ * Owner-only, like users, purge and the audit log. Contact requests (Sprint 6):
+ * Owners and Editors read and handle them; only Owners delete one for good.
  */
 import type { Role } from "./auth/session";
 
@@ -19,11 +20,14 @@ export type Permission =
   | "media.purge"
   | "users.manage"
   | "audit.read"
-  | "outbox.read"
-  | "site.refresh";
+  | "outbox.read"       // the Outbox, and sending its emails now or again
+  | "site.refresh"
+  | "requests.read"     // contact form requests (Sprint 6)
+  | "requests.manage"   // mark read/archived/spam, send their emails again
+  | "requests.delete";  // delete a request for good
 
-const EDITOR: Permission[] = ["account.self", "content.edit", "content.publish", "media.edit", "site.refresh"];
-const OWNER: Permission[] = [...EDITOR, "content.purge", "chapters.manage", "settings.manage", "media.purge", "users.manage", "audit.read", "outbox.read"];
+const EDITOR: Permission[] = ["account.self", "content.edit", "content.publish", "media.edit", "site.refresh", "requests.read", "requests.manage"];
+const OWNER: Permission[] = [...EDITOR, "content.purge", "chapters.manage", "settings.manage", "media.purge", "users.manage", "audit.read", "outbox.read", "requests.delete"];
 
 const MATRIX: Record<Role, ReadonlySet<Permission>> = { owner: new Set(OWNER), editor: new Set(EDITOR) };
 

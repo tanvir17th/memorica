@@ -8,7 +8,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { authSecret } from "./env";
 
-export type KeyPurpose = "csrf" | "preview" | "revalidate" | "totp-secret" | "outbox";
+export type KeyPurpose = "csrf" | "preview" | "revalidate" | "totp-secret" | "outbox" | "ip";
 
 const keys = new Map<string, Buffer>();
 

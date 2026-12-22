@@ -6,10 +6,11 @@
  */
 import { useState } from "react";
 import { encodeId } from "@/admin/routes";
+import { dateOnly } from "@/admin/time";
 import type { ListItem } from "@/server/content/engine";
 import { api } from "./api";
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+const when = (iso: string | null) => dateOnly(iso);
 
 export function ContentList({ base, csrf, typeKey, scope, items, thumbs, trash, canReorder }: {
   base: string; csrf: string; typeKey: string; scope: string | null; items: ListItem[]; thumbs: Record<string, string | null>;

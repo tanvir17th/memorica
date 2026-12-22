@@ -42,7 +42,20 @@ describe("migrations", () => {
     expect(await migrateUp(url)).toEqual([]);
   });
 
-  it("down one step reverts only the latest migration (media library columns)", async () => {
+  it("down one step reverts only the latest migration (contact emails in the outbox)", async () => {
+    const cols = () => query<{ c: string }>(url, "select column_name as c from information_schema.columns where table_name = 'email_outbox' and column_name in ('attempts', 'submission_id', 'provider_id') order by 1")
+      .then((r) => r.map((x) => x.c));
+    expect(await cols()).toEqual(["attempts", "provider_id", "submission_id"]);
+    await query(url, `insert into email_outbox (kind, to_email, subject) values ('invite', 'a@example.com', 'Invite'), ('contact_confirmation', 'v@example.com', 'Thanks')`);
+    expect(await migrateDown(url, 1)).toEqual(["0005_contact_requests"]);
+    expect(await cols()).toEqual([]);
+    // Contact emails cannot exist under the old kind rule, so the down step removes them; others stay.
+    expect(await query(url, "select kind from email_outbox")).toEqual([{ kind: "invite" }]);
+    await query(url, "delete from email_outbox");
+    expect(await tables(url)).toEqual(EXPECTED_TABLES);
+  });
+
+  it("down a second step reverts the media library columns", async () => {
     const cols = () => query<{ c: string }>(url, "select column_name as c from information_schema.columns where table_name = 'media_assets' and column_name in ('original_name', 'failure_reason') order by 1")
       .then((r) => r.map((x) => x.c));
     expect(await cols()).toEqual(["failure_reason", "original_name"]);
@@ -51,7 +64,7 @@ describe("migrations", () => {
     expect(await tables(url)).toEqual(EXPECTED_TABLES);
   });
 
-  it("down a second step reverts the admin panel tables", async () => {
+  it("down a third step reverts the admin panel tables", async () => {
     await query(url, `insert into admin_users (id, name, email, role, status) values
       ('u1', 'Active', 'a@example.com', 'owner', 'active'), ('u2', 'Invited', 'i@example.com', 'editor', 'invited')`);
     expect(await migrateDown(url, 1)).toEqual(["0003_admin_panel"]);
@@ -61,7 +74,7 @@ describe("migrations", () => {
     await query(url, "delete from admin_users");
   });
 
-  it("down a third step reverts media variants", async () => {
+  it("down a fourth step reverts media variants", async () => {
     const variantsColumn = () => query(url, "select 1 from information_schema.columns where table_name = 'media_assets' and column_name = 'variants'");
     expect(await variantsColumn()).toHaveLength(1);
     expect(await migrateDown(url, 1)).toEqual(["0002_media_variants"]);
@@ -70,7 +83,7 @@ describe("migrations", () => {
     expect(await tables(url)).toEqual(TABLES_0002);
   });
 
-  it("down a fourth step removes the audit_log guard", async () => {
+  it("down a fifth step removes the audit_log guard", async () => {
     expect(await migrateDown(url, 1)).toEqual(["0001_audit_log_append_only"]);
     expect(await triggers(url)).toEqual([]);
     expect(await tables(url)).toEqual(TABLES_0002);
@@ -80,7 +93,7 @@ describe("migrations", () => {
 
   it("down all leaves an empty schema (no tables, enums or functions)", async () => {
     await migrateUp(url);
-    expect(await migrateDown(url, Infinity)).toEqual(["0004_media_library", "0003_admin_panel", "0002_media_variants", "0001_audit_log_append_only", "0000_init"]);
+    expect(await migrateDown(url, Infinity)).toEqual(["0005_contact_requests", "0004_media_library", "0003_admin_panel", "0002_media_variants", "0001_audit_log_append_only", "0000_init"]);
     expect(await tables(url)).toEqual([]);
     expect(await enumCount(url)).toBe(0);
     expect((await migrationStatus(url)).every((m) => !m.applied)).toBe(true);

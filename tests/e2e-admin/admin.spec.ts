@@ -2,7 +2,8 @@
  * The admin in a real browser against a production build (Sprint 5):
  * TC-001 (HTTP crawl), TC-002, TC-006, TC-008, TC-010-style publishing of a
  * question, TC-013 (keyboard reorder), TC-030 (preview link) and the CSP
- * nonce. One Owner's working session, test by test, in order.
+ * nonce; Sprint 6: a contact request in Requests and the Outbox. One
+ * Owner's working session, test by test, in order.
  */
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { base32Decode, stepAt, totpCode } from "../../src/server/auth/totp";
@@ -189,6 +190,57 @@ test("Trash takes the question off the site", async ({ request }) => {
   await page.getByRole("button", { name: "Move to Trash" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Moved to Trash." })).toBeVisible();
   expect(await publicHome(request)).not.toContain("Cox’s Bazar");
+});
+
+test("Sprint 6: a contact request arrives under Requests; opening marks it read; archive, Outbox, delete", async ({ request }) => {
+  const VISITOR = "Nadia Visitor";
+  const sent = await request.post(`${ORIGIN}/api/contact`, {
+    headers: { origin: ORIGIN, "content-type": "application/json" },
+    data: {
+      name: VISITOR, email: "nadia@example.com", phone: "+880 1711-000000", eventType: "Other", date: "2027-03-20", guests: "120",
+      time: "Flexible", message: "We’d like photos for a gaye holud in March.", sub: "", sourceUrl: `${ORIGIN}/contact.html`, _honey: "",
+    },
+  });
+  expect(sent.status()).toBe(200);
+  expect(await sent.json()).toEqual({ success: true });
+
+  await page.goto(`${ADMIN}/requests`);
+  await expect(page.getByRole("heading", { name: "Requests", exact: true })).toBeVisible();
+  // The count is its own box, so it is read as "Requests 1 new".
+  await expect(page.getByRole("link", { name: "Requests 1 new" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: VISITOR }).click();
+  await page.waitForURL(/\/requests\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: VISITOR })).toBeVisible();
+  await expect(page.locator(".badge.read")).toHaveText("Read");
+  await expect(page.getByRole("link", { name: "Requests", exact: true })).toBeVisible(); // nothing new any more
+  await expect(page.locator("pre.mail")).toHaveText("We’d like photos for a gaye holud in March.");
+  await expect(page.getByRole("row", { name: "Estimated guests 120" })).toBeVisible();
+  await expect(page.getByText("Not sent: email sending isn’t set up yet")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", /^mailto:nadia@example\.com\?subject=/);
+
+  await page.getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Archived." })).toBeVisible();
+  await expect(page.locator(".badge.archived")).toHaveText("Archived");
+  await page.goto(`${ADMIN}/requests`);
+  await expect(page.getByText("No requests in the inbox.")).toBeVisible();
+  await page.getByRole("link", { name: /^Archived/ }).click();
+  await expect(page.getByRole("link", { name: VISITOR })).toBeVisible();
+
+  await page.goto(`${ADMIN}/outbox`);
+  await expect(page.getByText("Email sending isn’t set up yet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: `New booking request — Other — ${VISITOR}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thank you for contacting Memorica" })).toBeVisible();
+
+  await page.goto(`${ADMIN}/requests?view=archived`);
+  await page.getByRole("link", { name: VISITOR }).click();
+  await page.getByRole("button", { name: "Delete for good…" }).click();
+  await page.getByLabel("Type DELETE to confirm").fill("delete");
+  await page.getByRole("button", { name: "Delete for good", exact: true }).click();
+  await expect(page.getByText("Type DELETE to confirm.")).toBeVisible();
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await page.getByRole("button", { name: "Delete for good", exact: true }).click();
+  await page.waitForURL(`${ADMIN}/requests?deleted=1`);
+  await expect(page.getByRole("status").filter({ hasText: "The request was deleted." })).toBeVisible();
 });
 
 test("TC-006: after signing out, the old session cookie is refused", async ({ request }) => {

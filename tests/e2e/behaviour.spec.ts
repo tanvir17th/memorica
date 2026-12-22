@@ -121,12 +121,17 @@ for (const t of TARGETS) {
       await expect(page.locator("[data-modal-stage] iframe")).toHaveClass(/vertical/);
     });
 
-    test("contact: prefill from link, validation, success via FormSubmit", async ({ page }) => {
+    test("contact: prefill from link, validation, success", async ({ page }) => {
+      // Legacy posts to FormSubmit (stubbed here); since Sprint 6 the new site posts to its own
+      // backend, which really stores the request in the test database (no email is sent in tests).
       let payload: Record<string, string> | null = null;
-      await page.route("https://formsubmit.co/**", async (r) => {
-        payload = r.request().postDataJSON();
-        await r.fulfill({ json: { success: "true" } });
-      });
+      if (t.name === "legacy") {
+        await page.route("https://formsubmit.co/**", async (r) => {
+          payload = r.request().postDataJSON();
+          await r.fulfill({ json: { success: "true" } });
+        });
+      }
+      const answered = t.name === "next" ? page.waitForResponse((r) => r.url() === `${t.base}/api/contact` && r.request().method() === "POST") : null;
       await page.goto(`${t.base}/contact.html?event=Wedding&sub=Mehendi`);
       await ready(page);
       await expect(page.locator("#f-type")).toHaveValue("Wedding");
@@ -141,12 +146,23 @@ for (const t of TARGETS) {
       await page.locator("#f-msg").fill("Hello");
       await page.locator('[data-contact-form] button[type="submit"]').click();
       await expect(page.locator(".form-card")).toHaveClass(/is-sent/);
-      expect(payload!["Event type"]).toBe("Wedding");
-      expect(payload!.Email).toBe("test@example.com");
+      if (t.name === "legacy") {
+        expect(payload!["Event type"]).toBe("Wedding");
+        expect(payload!.Email).toBe("test@example.com");
+      } else {
+        const res = await answered!;
+        expect(res.status()).toBe(200);
+        expect(await res.json()).toEqual({ success: true });
+        const sent = res.request().postDataJSON();
+        expect(Object.keys(sent).sort()).toEqual(["_honey", "date", "email", "eventType", "guests", "message", "name", "phone", "sourceUrl", "sub", "time"]);
+        expect(sent).toMatchObject({ name: "Test Person", email: "test@example.com", eventType: "Wedding", message: "Hello", sub: "Mehendi", _honey: "" });
+        expect(sent.sourceUrl).toBe(`${t.base}/contact.html?event=Wedding&sub=Mehendi`);
+      }
     });
 
     test("contact: delivery failure shows the email fallback", async ({ page }) => {
-      await page.route("https://formsubmit.co/**", (r) => r.fulfill({ status: 500, json: { success: "false" } }));
+      if (t.name === "legacy") await page.route("https://formsubmit.co/**", (r) => r.fulfill({ status: 500, json: { success: "false" } }));
+      else await page.route(`${t.base}/api/contact`, (r) => r.fulfill({ status: 503, json: { success: false, error: "unavailable" } }));
       await page.goto(`${t.base}/contact.html`);
       await ready(page);
       await page.locator("#f-name").fill("Test Person");

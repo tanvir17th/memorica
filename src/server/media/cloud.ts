@@ -42,6 +42,8 @@ export type Cloud = {
   resource(type: ResourceType, publicId: string): Promise<CloudResource | null>;
   /** The stored file's first bytes (for the file-signature check). */
   firstBytes(type: ResourceType, publicId: string, version: string, format: string): Promise<Uint8Array>;
+  /** Bytes [start, end) of the stored file as it is served (for the location checks). */
+  read(type: ResourceType, publicId: string, version: string, format: string, start: number, end: number): Promise<Uint8Array>;
   /** Deletes a file and its derived versions and clears it from the CDN. */
   destroy(type: ResourceType, publicId: string): Promise<"ok" | "not found">;
 };
@@ -104,6 +106,33 @@ function realCloud(cfg: CloudinaryConfig): Cloud {
         if (done) break;
         const take = Math.min(value.length, 64 - n);
         out.set(value.subarray(0, take), n);
+        n += take;
+      }
+      await reader.cancel().catch(() => {});
+      return out.slice(0, n);
+    },
+    async read(type, publicId, version, format, start, end) {
+      const want = Math.max(0, end - start);
+      if (!want) return new Uint8Array(0);
+      const url = `${deliveryBase()}/${encodeURIComponent(cfg.cloudName)}/${type}/upload/v${version}/${encodePath(publicId)}.${format}`;
+      const res = await fetch(url, { headers: { range: `bytes=${start}-${end - 1}` }, signal: timed(60_000) });
+      if (!res.ok || !res.body) await fail(res, `download ${publicId}`);
+      // 206: just the range. 200: the CDN sent the whole file, so skip to `start`.
+      let skip = res.status === 206 ? 0 : start;
+      const out = new Uint8Array(want);
+      let n = 0;
+      const reader = res.body!.getReader();
+      while (n < want) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        let chunk = value;
+        if (skip) {
+          const drop = Math.min(skip, chunk.length);
+          chunk = chunk.subarray(drop);
+          skip -= drop;
+        }
+        const take = Math.min(chunk.length, want - n);
+        out.set(chunk.subarray(0, take), n);
         n += take;
       }
       await reader.cancel().catch(() => {});

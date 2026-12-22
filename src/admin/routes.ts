@@ -10,6 +10,7 @@ export const ADMIN_ROUTES: RegExp[] = [
   /^\/account$/,
   /^\/content\/[a-z]{2,20}$/, /^\/content\/[a-z]{2,20}\/new$/, /^\/content\/[a-z]{2,20}\/[A-Za-z0-9_~-]{1,80}$/,
   /^\/media$/, /^\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  /^\/requests$/, /^\/requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
   /^\/users$/, /^\/audit$/, /^\/outbox$/,
   /^\/api\/[A-Za-z0-9_~/-]{1,300}$/,
 ];

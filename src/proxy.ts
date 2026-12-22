@@ -29,6 +29,8 @@ export const config = {
 };
 
 const ADMIN_PATH_RE = /^[a-z0-9][a-z0-9-]{10,62}[a-z0-9]$/;
+/** The only API addresses outside the admin. */
+const PUBLIC_API = new Set(["/api/revalidate", "/api/contact"]);
 
 /** The site's own 404 page, with status 404. */
 function notFound(request: NextRequest) {
@@ -91,9 +93,10 @@ export function proxy(request: NextRequest) {
 
   const adminPath = process.env.ADMIN_PATH?.trim() ?? "";
   if (!ADMIN_PATH_RE.test(adminPath) || first !== adminPath) {
-    // The page refresh endpoint (called by the admin); everything else here is unknown,
-    // including /studio…, /studio-preview… and /not-found itself.
-    return pathname === "/api/revalidate" ? NextResponse.next() : notFound(request);
+    // The page refresh endpoint (called by the admin) and the contact form's backend
+    // (Sprint 6); everything else here is unknown, including /studio…,
+    // /studio-preview… and /not-found itself.
+    return PUBLIC_API.has(pathname) ? NextResponse.next() : notFound(request);
   }
 
   const rest = pathname.slice(adminPath.length + 1); // "" or "/…"

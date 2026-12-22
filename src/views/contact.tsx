@@ -7,6 +7,7 @@
 import { Fragment } from "react";
 import type { PageProps } from "@/data/pages";
 import { Lines } from "@/components/site/blocks";
+import { BEST_TIMES } from "@/admin/contact-form";
 
 export default function ContactView(p: PageProps<"contact">) {
   const { contact } = p.site;
@@ -92,10 +93,7 @@ export default function ContactView(p: PageProps<"contact">) {
                 <div className="field full">
                   <select id="f-time" name="time" defaultValue="">
                     <option value="" disabled hidden />
-                    <option>Morning (9am–12pm)</option>
-                    <option>Afternoon (12pm–4pm)</option>
-                    <option>Evening (4pm–7pm)</option>
-                    <option>Flexible</option>
+                    {BEST_TIMES.map((t) => <option key={t}>{t}</option>)}
                   </select>
                   {" "}
                   <label htmlFor="f-time">Best time to call</label>

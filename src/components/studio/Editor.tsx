@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { changedFields, emptyForm, mediaIdsOf, type FormValue } from "@/admin/fields";
 import { encodeId } from "@/admin/routes";
+import { dateTime } from "@/admin/time";
 import { contentType, fieldsFor, PAGE_NAMES, type PageKey } from "@/admin/types";
 import type { ItemView } from "@/server/content/engine";
 import type { MediaView } from "@/server/media/library";
@@ -18,7 +19,7 @@ import { FieldList, FieldsContext, type RefOptions } from "./Fields";
 import { MediaPicker } from "./Media";
 
 const AUTOSAVE_MS = 30_000;
-const time = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "");
+const time = (iso: string | null) => dateTime(iso);
 
 type Revision = { id: number; version: number; action: string; at: string; by: string | null; changed: string[]; missingMedia: number };
 type Message = { kind: "ok" | "error" | "warn"; text: string; problems?: string[] };

@@ -4,6 +4,7 @@
  */
 import type { PageKey } from "@/db/content";
 import type { Content } from "./load";
+import { FIXED_EVENT_TYPES } from "@/admin/contact-form";
 
 /** Data every page needs for its <head>, header, menu and footer. */
 function site(c: Content, page: PageKey) {
@@ -64,7 +65,7 @@ export const pages = {
     site: site(c, "contact"),
     promises: c.items("contact.promises"),
     /** BR-120: the "What are you planning?" options are the chapter types plus two fixed ones. */
-    eventTypes: [...c.chapters.map((x) => x.type), "Social Media Marketing", "Other"],
+    eventTypes: [...c.chapters.map((x) => x.type), ...FIXED_EVENT_TYPES],
   }),
 
   "404": (c: Content) => ({ site: site(c, "404") }),

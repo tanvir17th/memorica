@@ -4,5 +4,6 @@ import { adminRoutes } from "./admin";
 import { authRoutes } from "./auth";
 import { contentRoutes } from "./content";
 import { mediaRoutes } from "./media";
+import { requestRoutes } from "./requests";
 
-export const ROUTES: Route[] = [...authRoutes, ...adminRoutes, ...contentRoutes, ...mediaRoutes];
+export const ROUTES: Route[] = [...authRoutes, ...adminRoutes, ...contentRoutes, ...mediaRoutes, ...requestRoutes];

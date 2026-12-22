@@ -193,8 +193,10 @@ describe("the hidden address (FR-101, SEC-101, SEC-107, SEC-111)", () => {
     expect(r.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
   });
 
-  it("the page refresh endpoint passes through; without a valid ADMIN_PATH there is no admin at all", () => {
+  it("the page refresh and contact form endpoints pass through; without a valid ADMIN_PATH there is no admin at all", () => {
     expect(call("/api/revalidate").headers.get("x-middleware-next")).toBe("1");
+    expect(call("/api/contact").headers.get("x-middleware-next")).toBe("1");
+    expect(call("/api/contact").headers.get("x-middleware-rewrite")).toBeNull();
     process.env.ADMIN_PATH = "short";
     expect(rewrite(call("/short/login"))).toBe("/not-found");
     delete process.env.ADMIN_PATH;
@@ -209,14 +211,18 @@ describe("the hidden address (FR-101, SEC-101, SEC-107, SEC-111)", () => {
     for (const skip of ["/", "/about.html", "/services.html", "/events.html", "/gallery.html", "/journey.html", "/contact.html", "/assets/css/site.css", "/_next/static/chunks/x.js", "/__nextjs_original-stack-frame", "/_vercel/insights/script.js"]) {
       expect(re.test(skip), skip).toBe(false);
     }
-    for (const run of ["/nope.html", "/about.html.bak", "/About.html", "/about", "/studio", "/preview/x", "/api/revalidate", `/${TEST_ADMIN_PATH}/login`, "/404", "/index.htm"]) {
+    for (const run of ["/nope.html", "/about.html.bak", "/About.html", "/about", "/studio", "/preview/x", "/api/revalidate", "/api/contact", `/${TEST_ADMIN_PATH}/login`, "/404", "/index.htm"]) {
       expect(re.test(run), run).toBe(true);
     }
   });
 
   it("only known admin pages exist", () => {
-    for (const ok of ["", "/login", "/login/code", "/content/events", "/content/events/new", "/content/slots/home~hero", "/media", "/api/content/faqs/12/publish"]) expect(isAdminRoute(ok), ok).toBe(true);
-    for (const bad of ["/", "/../x", "/content", "/login/../../etc", "/api/../studio", "/content/events/a/b/c"]) expect(isAdminRoute(bad), bad).toBe(false);
+    const uuid = "6f9619ff-8b86-4011-b42d-00cf4fc964ff";
+    for (const ok of ["", "/login", "/login/code", "/content/events", "/content/events/new", "/content/slots/home~hero", "/media", "/api/content/faqs/12/publish",
+      "/requests", `/requests/${uuid}`, "/outbox"]) expect(isAdminRoute(ok), ok).toBe(true);
+    for (const bad of ["/", "/../x", "/content", "/login/../../etc", "/api/../studio", "/content/events/a/b/c", "/requests/abc", `/requests/${uuid}/x`, "/requests/"]) {
+      expect(isAdminRoute(bad), bad).toBe(false);
+    }
   });
 });
 

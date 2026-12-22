@@ -1,27 +1,29 @@
+import { OutboxList, type OutboxEntry } from "@/components/studio/Outbox";
 import { NotAllowed, Shell } from "@/components/studio/Shell";
 import { db } from "@/db/client";
-import { listOutbox } from "@/server/outbox";
+import { deliverSoon } from "@/server/deliver-soon";
+import { emailConfigured, listOutbox } from "@/server/outbox";
 import { requirePage } from "@/server/page-auth";
 
 export const metadata = { title: "Outbox" };
 
-const KIND: Record<string, string> = { password_reset: "Password reset", invite: "Invitation", security_alert: "Security alert" };
-
 export default async function OutboxPage() {
   const { session, base, csrf, allowed } = await requirePage("outbox.read", "/outbox");
   if (!allowed) return <Shell session={session} base={base} csrf={csrf} active="outbox"><h1>Outbox</h1><NotAllowed /></Shell>;
-  const emails = await listOutbox(db);
+  const emailOn = emailConfigured();
+  const emails: OutboxEntry[] = (await listOutbox(db)).map((m) => ({
+    ...m, createdAt: m.createdAt.toISOString(), sentAt: m.sentAt?.toISOString() ?? null, nextAttemptAt: m.nextAttemptAt?.toISOString() ?? null,
+  }));
+  deliverSoon(db);
   return (
     <Shell session={session} base={base} csrf={csrf} active="outbox">
       <h1>Outbox</h1>
-      <div className="notice">Emails aren’t sent yet: sending is set up in Sprint 6. Until then, invitation and reset links wait here; copy one and send it to the person yourself. Links stop working when they expire, and their text is then hidden.</div>
-      {emails.length ? emails.map((m) => (
-        <div className="card" key={m.id}>
-          <p className="small muted" style={{ marginBottom: 6 }}>{KIND[m.kind] ?? m.kind} · to {m.to} · {m.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}{m.expired ? " · expired" : ""}</p>
-          <h3>{m.subject}</h3>
-          {m.body ? <pre className="mail">{m.body}</pre> : <p className="small muted">{m.expired ? "Expired: the link in it no longer works." : "No text."}</p>}
-        </div>
-      )) : <p className="muted">No emails yet.</p>}
+      {emailOn ? (
+        <p className="muted small">Every email the site sends: booking requests and their confirmations, invitations, password resets and security alerts. They go out through Resend straight away. If Resend is busy or can’t be reached, an email is tried again after 1, 5, 15, 60 and 180 minutes; if Resend refuses one (a wrong address, say), it can be sent again from here.</p>
+      ) : (
+        <div className="notice">Email sending isn’t set up yet (it needs a Resend API key), so emails wait here. Booking requests are still saved under Requests. Invitation and reset links can be copied from here and sent by hand; they stop working when they expire, and their text is then hidden.</div>
+      )}
+      <OutboxList base={base} csrf={csrf} initial={emails} emailOn={emailOn} />
     </Shell>
   );
 }

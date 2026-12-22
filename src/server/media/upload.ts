@@ -6,14 +6,18 @@
  *    are checked, a "processing" row is created with a random storage name
  *    under memorica/site/uploads/, and the browser gets signed parameters
  *    that only allow that one file: that name, never overwriting, those
- *    formats, and (pictures) re-encoding on arrival, which drops the
- *    EXIF/XMP/GPS data and caps the stored size.
- * 2. The browser sends the file straight to Cloudinary (in 10 MB pieces
- *    above 20 MB).
+ *    formats, and (pictures) re-encoding on arrival with fl_force_strip,
+ *    which clears the EXIF/IPTC/XMP data (GPS included) and caps the size.
+ * 2. The browser blanks the metadata boxes of videos (location included, see
+ *    src/admin/mp4-location.ts) and sends the file straight to Cloudinary
+ *    (in 10 MB pieces above 20 MB).
  * 3. `completeUpload`: the server asks Cloudinary what was stored and checks
- *    type, size, dimensions, duration, the file's first bytes and its
- *    metadata. Anything wrong: the file is deleted and the row marked failed
- *    with the reason. Otherwise the row is ready.
+ *    type, size, dimensions, duration, the file's first bytes, and reads the
+ *    stored file back to make sure no location data is left in it (BR-112;
+ *    Cloudinary's own metadata report is not used for this: it describes the
+ *    file as uploaded and lists no location tags for videos). Anything wrong:
+ *    the file is deleted and the row marked failed with the reason.
+ *    Otherwise the row is ready.
  *
  * External videos: YouTube links, checked with YouTube's oEmbed endpoint
  * (private, removed or non-embeddable videos are refused, FR-121 AC2).
@@ -25,7 +29,9 @@ import { audit, type RequestInfo } from "../audit";
 import type { Session } from "../auth/session";
 import type { Database } from "../db";
 import { HttpError } from "../http";
+import { findMp4Location } from "@/admin/mp4-location";
 import { cloud, CloudError, UPLOAD_FOLDER, type CloudResource } from "./cloud";
+import { imageHasLocation } from "./image-location";
 import { displayName, loadAsset, orientationOf, view } from "./library";
 
 const MB = 1024 * 1024;
@@ -38,8 +44,12 @@ export const LIMITS = {
 
 /** Pictures are stored re-encoded, at most this many pixels on the long side (larger than any size the site shows). */
 export const STORED_MAX_SIDE = 4000;
-/** Incoming transformation for pictures: re-encode (drops embedded metadata) and cap the size. */
-export const IMAGE_INCOMING = `c_limit,w_${STORED_MAX_SIDE},h_${STORED_MAX_SIDE},q_90`;
+/**
+ * Incoming transformation for pictures: re-encode, cap the size and clear all
+ * embedded metadata. Incoming transformations keep the original's metadata
+ * unless fl_force_strip is given (Cloudinary docs; seen in the Sprint 6 live test).
+ */
+export const IMAGE_INCOMING = `c_limit,w_${STORED_MAX_SIDE},h_${STORED_MAX_SIDE},q_90,fl_force_strip`;
 export const CHUNK_BYTES = 10 * MB;
 export const CHUNK_ABOVE = 20 * MB;
 const UPLOADS_PER_HOUR = 300;
@@ -121,11 +131,6 @@ export function magicMatches(format: string, b: Uint8Array): boolean {
   }
 }
 
-/** Metadata keys that would reveal where a picture or video was taken (BR-112, SEC-118). */
-export function locationKeys(metadata: Record<string, unknown>): string[] {
-  return Object.keys(metadata).filter((k) => /gps|latitude|longitude|location|iso6709|©xyz/i.test(k));
-}
-
 export function problemsWith(kind: "image" | "video", r: CloudResource): string | null {
   const limit = LIMITS[kind];
   if (r.resourceType !== kind) return kind === "image" ? "This is not a picture." : "This is not a video.";
@@ -134,11 +139,22 @@ export function problemsWith(kind: "image" | "video", r: CloudResource): string 
   if (!r.width || !r.height) return "The file's size in pixels couldn't be read.";
   if (kind === "image" && Math.max(r.width, r.height) > LIMITS.image.maxSide) return `At most ${LIMITS.image.maxSide} px per side.`;
   if (kind === "video" && (r.duration ?? 0) > LIMITS.video.maxSeconds) return "Videos can be at most 10 minutes. Put longer films on YouTube (unlisted) and add the link instead.";
-  const loc = locationKeys(r.metadata);
-  if (loc.length) return kind === "image"
-    ? "The picture still contains location (GPS) data after processing, so it was not kept."
-    : "This video contains location data. Export it again without location (most editing apps do) and upload that.";
   return null;
+}
+
+export const LOCATION_REASONS = {
+  image: "The picture still contains location (GPS) data after processing, so it was not kept.",
+  location: "This video contains location data. Export it again without location (most editing apps do) and upload that.",
+  "gps-track": "This video has a GPS track (action cameras and some apps record one). Export it again without it and upload that.",
+  unreadable: "This video's structure couldn't be checked for location data. Export it again as a standard MP4 (H.264) and upload that.",
+} as const;
+
+/** Location data left in the stored file itself (BR-112, SEC-118), read back from Cloudinary. */
+export async function locationProblem(kind: "image" | "video", r: CloudResource): Promise<string | null> {
+  const read = (start: number, end: number) => cloud().read(kind, r.publicId, r.version, r.format, start, end);
+  if (kind === "image") return imageHasLocation(await read(0, r.bytes)) ? LOCATION_REASONS.image : null;
+  const found = await findMp4Location(read, r.bytes);
+  return found ? LOCATION_REASONS[found] : null;
 }
 
 async function fail(db: Database, session: Session, id: string, publicId: string, kind: "image" | "video", reason: string, req: RequestInfo): Promise<never> {
@@ -175,6 +191,14 @@ export async function completeUpload(db: Database, session: Session, id: string,
     throw new HttpError(502, "Couldn't read the file back from Cloudinary to check it. Try again in a moment.");
   }
   if (!magicMatches(r.format, head)) return fail(db, session, id, a.publicId, kind, "The file's contents don't match its type.", req);
+  let located: string | null;
+  try {
+    located = await locationProblem(kind, r);
+  } catch (e) {
+    console.error("[admin] location check failed:", e instanceof CloudError ? e.message : e);
+    throw new HttpError(502, "Couldn't read the file back from Cloudinary to check it. Try again in a moment.");
+  }
+  if (located) return fail(db, session, id, a.publicId, kind, located, req);
 
   const mime = kind === "image" ? ({ jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif" } as Record<string, string>)[r.format] : "video/mp4";
   const [after] = await db.update(s.mediaAssets).set({

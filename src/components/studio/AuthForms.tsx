@@ -135,7 +135,7 @@ export function ResetRequestForm({ base, csrf }: { base: string; csrf: string })
     return (
       <div className="notice ok" role="status">
         If that address belongs to an admin, a reset link is on its way. It works once, for 30 minutes.
-        <p className="small muted" style={{ marginTop: 8 }}>Until email sending is connected, an Owner can find the message under Outbox.</p>
+        <p className="small muted" style={{ marginTop: 8 }}>Nothing after a few minutes? Check your spam folder, or ask an Owner: they can find the message under Outbox.</p>
       </div>
     );
   }
