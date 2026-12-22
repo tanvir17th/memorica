@@ -19,14 +19,18 @@
     "media:upload": "tsx scripts/cloudinary-upload.ts",
     "media:verify": "tsx scripts/cloudinary-verify.ts",
     "media:switch": "tsx scripts/media-switch.ts",
+    "admin:create-owner": "tsx scripts/admin.ts create-owner",
+    "admin:recover": "tsx scripts/admin.ts recover",
     "test": "vitest run",
     "test:db": "vitest run tests/db",
     "sync-assets": "tsx scripts/sync-assets.ts",
     "predev": "tsx scripts/sync-assets.ts",
     "prebuild": "tsx scripts/sync-assets.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:admin": "playwright test -c playwright.admin.config.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.1",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "gsap": "3.12.5",
@@ -35,6 +39,7 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "uqr": "^0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

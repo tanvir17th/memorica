@@ -15,6 +15,7 @@ const asset = (over: Partial<Asset>): Asset => ({
   bytes: null, width: null, height: null, durationS: null, orientation: null, altText: "", isDecorative: false,
   caption: null, credit: null, focalX: null, focalY: null, showsMinor: false, consentRecordedAt: null, consentNote: null,
   checksumSha256: null, posterMediaId: null, uploadedBy: null, createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null,
+  previousFiles: null, originalName: null, failureReason: null,
   ...over,
 });
 

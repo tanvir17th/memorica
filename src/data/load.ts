@@ -11,9 +11,9 @@
  *   must resolve to a ready asset. Anything else throws, so a bad edit fails
  *   the build or keeps the last good page instead of breaking the page.
  */
-import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, is, isNull, sql, type SQL } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import { PgTransaction, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import * as s from "@/db/schema";
 import { collections, settings, type Collection, type CollectionData, type SettingKey, type SettingValue } from "@/db/content";
 import { mediaLookup, type Img, type Video } from "./media";
@@ -52,11 +52,23 @@ export type Content = Awaited<ReturnType<typeof loadContent>>;
 
 /* -------------------------------------------------------------- loader */
 
+/**
+ * Runs the queries side by side on a pool. Inside a transaction (the admin
+ * checks every page before it commits) there is one connection, so they run
+ * one after another; pg 9 refuses overlapping queries on one connection.
+ */
+async function all<T extends unknown[]>(db: Database, queries: [...T]): Promise<{ [K in keyof T]: Awaited<T[K]> }> {
+  if (!is(db, PgTransaction)) return Promise.all(queries) as Promise<{ [K in keyof T]: Awaited<T[K]> }>;
+  const out: unknown[] = [];
+  for (const q of queries) out.push(await q);
+  return out as { [K in keyof T]: Awaited<T[K]> };
+}
+
 export async function loadContent(db: Database) {
   const [
     mediaRows, catRows, subRows, catSvcRows, homeRows, galleryRows, serviceRows,
     journeyRows, testimonialRows, faqRows, teamRows, itemRows, slotRows, settingRows,
-  ] = await Promise.all([
+  ] = await all(db, [
     db.select().from(s.mediaAssets),
     db.select().from(s.categories).where(live(s.categories)).orderBy(...order(s.categories)),
     db.select().from(s.subEvents).orderBy(asc(s.subEvents.sortOrder), asc(s.subEvents.id)),

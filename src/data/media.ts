@@ -1,9 +1,13 @@
 /**
  * Turns `media_assets` rows into what templates render. This is the only
  * place that knows where files live:
- * - provider "cloudinary": res.cloudinary.com delivery URLs with no
- *   transformation, so the files imported from the static site are served
- *   byte-for-byte as before (Sprint 4);
+ * - provider "cloudinary", imported from the static site (legacy_path set):
+ *   res.cloudinary.com delivery URLs with no transformation, so those files
+ *   are served byte-for-byte as before (Sprint 4);
+ * - provider "cloudinary", uploaded in the admin: Cloudinary resizes them and
+ *   picks WebP/AVIF per browser (BR-111), `src` at most 1800 px wide (the
+ *   widest the legacy pictures are) and a srcset of 480 to 2560 px, never
+ *   wider than the file itself;
  * - provider "local": the legacy files under /assets (fresh seeds, rollback);
  * - videos: what the lightbox iframe loads (see `Video`).
  */
@@ -41,9 +45,34 @@ export function cloudName(): string {
 
 const path = (publicId: string) => publicId.split("/").map(encodeURIComponent).join("/");
 
-/** Delivery URL of an uploaded file, unchanged (no transformation). */
-export function cloudinaryUrl(type: "image" | "video", publicId: string, version: string | null, format: string | null): string {
-  return `https://res.cloudinary.com/${encodeURIComponent(cloudName())}/${type}/upload/${version ? `v${version}/` : ""}${path(publicId)}${format ? `.${format}` : ""}`;
+/** https://res.cloudinary.com; CLOUDINARY_DELIVERY_URL points it elsewhere in the admin e2e tests only. */
+export function deliveryBase(): string {
+  const v = process.env.CLOUDINARY_DELIVERY_URL?.trim();
+  return v ? v.replace(/\/+$/, "") : "https://res.cloudinary.com";
+}
+
+/** Delivery URL of an uploaded file, unchanged (no transformation), or with one (e.g. "c_limit,w_800,f_auto,q_auto"). */
+export function cloudinaryUrl(type: "image" | "video", publicId: string, version: string | null, format: string | null, transformation?: string): string {
+  return `${deliveryBase()}/${encodeURIComponent(cloudName())}/${type}/upload/${transformation ? `${transformation}/` : ""}${version ? `v${version}/` : ""}${path(publicId)}${format ? `.${format}` : ""}`;
+}
+
+/** Widths offered for pictures uploaded in the admin (BR-111). */
+export const UPLOAD_WIDTHS = [480, 800, 1200, 1800, 2560] as const;
+/** Width of `src` for uploaded pictures: as wide as the widest legacy picture. */
+export const UPLOAD_SRC_WIDTH = 1800;
+
+/** A picture uploaded in the admin (not one imported from the static site). */
+export const isUploaded = (a: Asset) => a.provider === "cloudinary" && !a.legacyPath && !a.variants;
+
+const sized = (a: Asset, w: number) => cloudinaryUrl("image", a.publicId!, a.providerVersion, a.format, `c_limit,w_${w},f_auto,q_auto`);
+
+/** Small cropped preview for the admin's lists (not used on public pages). */
+export function thumbUrl(a: Asset, w = 320, h = 240): string | null {
+  if (a.kind === "external_video" && a.provider === "youtube" && a.publicId) return `https://i.ytimg.com/vi/${encodeURIComponent(a.publicId)}/mqdefault.jpg`;
+  if (a.kind !== "image") return null;
+  if (a.provider === "cloudinary" && a.publicId) return cloudinaryUrl("image", a.publicId, a.providerVersion, a.format, `c_fill,w_${w},h_${h},q_auto,f_auto`);
+  if (a.provider === "local" && a.legacyPath) return `/${a.legacyPath}`;
+  return null;
 }
 
 /**
@@ -91,12 +120,22 @@ function variants(a: Asset): (readonly [number, string])[] {
  */
 export function toImg(a: Asset, placementAlt: string | null): Img {
   if (a.kind !== "image") throw new MediaError(`media ${a.id} is a ${a.kind}, expected an image`);
+  const alt = placementAlt ?? (a.isDecorative ? "" : a.altText);
+  if (isUploaded(a) && a.publicId) {
+    const w = a.width ?? null;
+    const srcW = w ? Math.min(w, UPLOAD_SRC_WIDTH) : null;
+    const widths: number[] = w ? [...UPLOAD_WIDTHS.filter((x) => x < w), ...(w <= 2560 ? [w] : [])] : [];
+    return {
+      src: sized(a, UPLOAD_SRC_WIDTH), alt,
+      width: srcW, height: srcW && w && a.height ? Math.round((a.height * srcW) / w) : null,
+      srcSet: widths.length > 1 ? widths.map((x) => `${sized(a, x)} ${x}w`).join(", ") : null,
+    };
+  }
   const src = url(a);
   const larger = variants(a);
   const srcSet = larger.length && a.width
     ? [`${src} ${a.width}w`, ...larger.map(([w, u]) => `${u} ${w}w`)].join(", ")
     : null;
-  const alt = placementAlt ?? (a.isDecorative ? "" : a.altText);
   return { src, alt, width: a.width, height: a.height, srcSet };
 }
 

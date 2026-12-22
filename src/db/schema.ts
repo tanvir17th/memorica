@@ -116,6 +116,12 @@ export const mediaAssets = pgTable(
     consentRecordedAt: tstz("consent_recorded_at"),
     consentNote: text("consent_note"),
     checksumSha256: text("checksum_sha256"),
+    /** The file name it was uploaded with (searchable in the media library). */
+    originalName: text("original_name"),
+    /** Why processing failed, shown in the media library (SRS §4.3 "Failed"). */
+    failureReason: text("failure_reason"),
+    /** Files this asset used before "Replace file" (BR-107), kept until the asset is purged. */
+    previousFiles: jsonb("previous_files").$type<PreviousFile[]>(),
     posterMediaId: uuid("poster_media_id"),
     uploadedBy: userRef("uploaded_by"),
     createdAt: tstz("created_at").notNull().defaultNow(),
@@ -129,6 +135,8 @@ export const mediaAssets = pgTable(
     index("media_assets_kind_status_idx").on(t.kind, t.status),
     check("media_assets_alt_len", sql`char_length(${t.altText}) <= 150`),
     check("media_assets_caption_len", sql`${t.caption} is null or char_length(${t.caption}) <= 300`),
+    check("media_assets_original_name_len", sql`${t.originalName} is null or char_length(${t.originalName}) <= 200`),
+    index("media_assets_created_idx").on(t.createdAt),
     check("media_assets_focal_range", sql`(${t.focalX} is null or ${t.focalX} between 0 and 1) and (${t.focalY} is null or ${t.focalY} between 0 and 1)`),
     check("media_assets_source", sql`${t.publicId} is not null or ${t.legacyPath} is not null`),
     check("media_assets_variants_cloudinary", sql`${t.variants} is null or ${t.provider} = 'cloudinary'`),
@@ -137,6 +145,15 @@ export const mediaAssets = pgTable(
 
 /** One entry of `media_assets.variants`. */
 export type CloudVariant = { publicId: string; version: string; format: string };
+
+/** One entry of `media_assets.previous_files`. */
+export type PreviousFile = {
+  fileVersion: number; provider: string; publicId: string | null; providerVersion: string | null;
+  legacyPath: string | null; format: string | null; bytes: number | null; width: number | null; height: number | null;
+  variants: Record<string, CloudVariant> | null; replacedAt: string;
+  /** Restored by "Use this file again" along with the file. */
+  mime?: string | null; durationS?: number | null; originalName?: string | null; checksumSha256?: string | null;
+};
 
 /* -------------------------------------------------- chapters (categories) */
 
@@ -389,6 +406,8 @@ export const mediaSlots = pgTable("media_slots", {
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
+  /** Optimistic lock for the admin form (FR-111). */
+  version: integer("version").notNull().default(1),
   updatedAt: tstz("updated_at").notNull().defaultNow(),
   updatedBy: userRef("updated_by"),
 });
@@ -478,4 +497,50 @@ export const redirects = pgTable(
     check("redirects_code_check", sql`${t.code} in (301, 308, 410)`),
     check("redirects_target_check", sql`(${t.code} = 410) = (${t.toPath} is null)`),
   ],
+);
+
+/* ------------------------------------------------------- admin support */
+
+/**
+ * Emails the admin wants to send (password reset, invitations, security
+ * alerts). Sprint 6 connects an email provider that sends and marks them;
+ * until then Owners read them in the admin. The body holds one-time links,
+ * so it is stored encrypted (src/server/crypto.ts) and cleared once it expires.
+ */
+export const emailOutbox = pgTable(
+  "email_outbox",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    toEmail: text("to_email").notNull(),
+    subject: text("subject").notNull(),
+    bodyEnc: text("body_enc"),
+    expiresAt: tstz("expires_at"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    sentAt: tstz("sent_at"),
+    error: text("error"),
+  },
+  (t) => [
+    index("email_outbox_created_idx").on(t.createdAt),
+    check("email_outbox_kind_check", sql`${t.kind} in ('password_reset', 'invite', 'security_alert')`),
+  ],
+);
+
+/**
+ * Signed preview links (FR-131, SEC-119): one item and one saved version,
+ * 24 hours, revocable. The link carries the id and an HMAC, never a password.
+ */
+export const previewTokens = pgTable(
+  "preview_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    entityVersion: integer("entity_version").notNull(),
+    createdBy: userRef("created_by"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    expiresAt: tstz("expires_at").notNull(),
+    revokedAt: tstz("revoked_at"),
+  },
+  (t) => [index("preview_tokens_entity_idx").on(t.entityType, t.entityId)],
 );
