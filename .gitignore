@@ -5,10 +5,9 @@ out/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
-# local env files (keep .env.example tracked)
-.env
-.env.local
-.env.*.local
+# env files hold keys and passwords and are never committed; only .env.example (no values) is
+.env*
+!.env.example
 .vercel
 test-results/
 playwright-report/
@@ -17,5 +16,9 @@ playwright-report/
 /public/assets/img/
 /public/assets/vendor/
 
-# database backups (pg_dump); never committed
+# database backups (pg_dump); never committed, wherever they are
 /backups/
+*.dump
+
+# written by `next dev` for coding agents; not part of the site
+AGENTS.md
