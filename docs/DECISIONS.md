@@ -158,3 +158,73 @@ The owner asked Claude to create the Neon project, set the URL and finish the da
 - **Fixed during the sprint (found by its tests):** "Send again" compared times at millisecond precision, so an email counted as its own newer copy; the check is now done in the database. Emails of one request are listed in a fixed order. The production build refused `after` in a module the preview page imports (see "When emails go out").
 - **Tests:** Vitest 244, all on local test databases (new: contact form 18, sending through a local stand-in for Resend 12, Requests 9, location checks 14). Parity suite 83 passed, with no flaky screenshots this time: the new site's contact test now posts to the real `/api/contact` and checks what is sent, and the failure test answers 503 in its place. Admin browser suite 10 passed (new: a request through Requests, the Outbox and deleting it). Migrations 0003 to 0005 also ran on a local copy of the Neon backup without errors (29 tables; 88 media, 33 content items and 194 history entries kept).
 
+## 2026-12-23: Sprint 7 (search, security, jobs, accessibility), local part
+
+- **Owner's decisions (2026-12-23):** Sprint 7 approved. The owner put a Resend key in `.env.local`. `memorica.events` was added to Resend (region Tokyo); its DNS records were shared with the owner and nothing was changed at Hostinger. Sender `Memorica <hello@memorica.events>` and receiver `hello@memorica.events` approved (the defaults already). The local test database was moved to `~/memorica-local-db`: every database was compared table by table before and after, and the tests pass. A fresh Neon backup was taken. Migrations 0003 to 0005 ran on a restored copy of it without changing any existing row. Applying them to Neon waits for the owner's final OK. The YouTube links are still to come.
+- **Search engines (SEO-101 to SEO-111):** each page keeps every head tag it had (the parity test compares them) and gains:
+  - a canonical address, `og:url`, `og:type`, `og:site_name` and `og:locale`;
+  - `og:image` as a full address: the page's own share picture, cut to 1200×630 by Cloudinary, with its size;
+  - `twitter:card` (large picture);
+  - JSON-LD: the business on every page (`LocalBusiness`, since schema.org has no EventPlanner type, with address, phone, email, logo and social profiles), the site on the home page, and the gallery's photos on the gallery page.
+  - The 404 page is unchanged.
+  - Not added:
+    - breadcrumbs: every page is one level deep;
+    - `Event`: there are no upcoming public events;
+    - `VideoObject`: waits for the YouTube films, which give the upload date and length.
+- **`/sitemap.xml`** lists the 7 pages and the gallery's photos. Its date is the last time the live site changed: publishing, unpublishing, Trash, reordering, settings or a file. Saving a draft doesn't move it, so search engines aren't sent back for nothing. Cached for 60 seconds.
+- **`/robots.txt`** allows everything and names the sitemap. Neither file mentions the admin (TC-001).
+- **Security headers on public pages:**
+  - A Content-Security-Policy:
+    - the page's one inline script is allowed by its hash;
+    - pictures and videos only from the site and Cloudinary; fonts from Google Fonts;
+    - frames only from Google Maps, Google Drive, Cloudinary's player and YouTube's no-cookie player;
+    - nobody may frame the site.
+  - HSTS for 2 years, production only, without `includeSubDomains`, since other names on the domain aren't served by Vercel.
+  - `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and camera and microphone turned off.
+  - A browser test opens every page with its lightbox, drawers and map and records any policy violation: none. A control test proves a violation would be caught. The admin keeps its own policy, with a fresh nonce per request.
+- **Background jobs (Vercel Schedules, public beta):** `email` every 15 minutes (the Hobby plan's shortest interval) sends what waits in the Outbox. `daily` at 03:15 Dhaka time:
+  - ends expired sessions;
+  - removes preview links more than a day past their end;
+  - runs the site check.
+
+  Both are private functions with no public address; the proxy answers 404 for `/api/jobs/…`. Commands are in `docs/RUNBOOK.md`.
+- **Site check (FR-127):** reports only, never deletes:
+  - live or draft content using a file that is gone, in Trash, failed or still processing;
+  - uploads that failed or never finished;
+  - files missing in Cloudinary;
+  - YouTube or Drive films that are private or removed;
+  - files nothing uses;
+  - Trash older than 30 days.
+
+  The result is shown on the admin overview and kept in the audit log. A first run on the local database: 88 files, no problems, all four Drive films reachable. It found 7 pictures nothing uses: they were in the old site's image folder but on no page (`birthday/blue-wall`, `birthday/family`, `brand/mannequin`, `brand/sarees`, `catalogue/private-proposal`, `holud/aroni-arch`, `holud/aroni-green`).
+- **Changed from the plan, owner to decide:** Trash older than 30 days is counted in the daily report, not deleted automatically. The SRS leaves the retention open (BR-106), and deleting for good can't be undone.
+- **Accessibility (NFR-106):** the admin browser suite now runs axe's automatic WCAG 2.0, 2.1 and 2.2 A/AA checks on about 55 admin screens and states:
+  - sign-in and authenticator steps, backup codes;
+  - every content list, editor and new-item form;
+  - media, requests, the outbox, the delete dialog, admins, the audit log and the account page.
+
+  It found two things, both fixed in the admin's own stylesheet with its existing colours:
+  - the menu's section headings, file placeholders and drag handles were 2.4:1 contrast; they now use the muted text colour, about 4.9:1;
+  - a link inside a sentence was told apart by colour alone; such links are now underlined.
+
+  Keyboard reordering keeps its own test (TC-013).
+- **Public pages, report only (owner to decide, since fixing changes the look):** axe gives the new site exactly the same results as the old one on all 8 pages, at phone and desktop sizes. Already in the old design:
+  - the words in the home and about pages' opening statement start faint and brighten while scrolling, so axe reads them at low contrast;
+  - the gallery tab counters and the contact page's breadcrumb are low contrast;
+  - the home page's sideways-scrolling strip can't be scrolled with a keyboard on phones.
+- **Speed (SEO-113, TC-042), measured on this Mac:**
+  - Method: Lighthouse 13.9.1, 3 runs per page, medians. The old site was served from `legacy/` with compression, like Hostinger; the new site from its production build, with pictures from Cloudinary.
+  - Mobile score, old → new: home 98 → 100, events 84 → 94, services 90 → 96, gallery 78 → 92, journey 92 → 95, about 87 → 94, contact 98 → 100.
+    - Largest paint is faster on every page (gallery 5.5 s → 3.3 s).
+    - Layout shift is the same or lower.
+    - Blocking time stays under 45 ms (limit 200 ms).
+  - Desktop: equal or better on every page.
+  - Accessibility, best-practice and SEO scores are the same or higher on every page; best practices and SEO are 100 on both.
+- **Still short of the SRS budgets, as the old site was:** fixing these changes how pages look or load, so they are flagged to the owner, not done.
+  - **Mobile largest paint above 2.5 s:** events 2.9 s, services 2.7, gallery 3.3, journey 2.8, about 2.7 (home and contact: 1.5 s).
+    - On home, the largest paint is the heading. It is painted under the preloader, so the preloader's 2.3 seconds (SRS_AsIs NFR-005) aren't counted, and visitors see the page later than the number says.
+  - **Desktop layout shift above 0.1:** services 0.42, journey 0.20, about 0.12.
+  - **Pictures without width and height in the markup (SEO-110):** home 21, events 19, journey 11, about 8, services 7, gallery 5, contact 3. The old site has the same counts.
+  - To be measured again on the Vercel preview, over a real network, before production.
+- **A test run on a sleeping Mac:** two parity runs early on 2026-12-23 timed out on the old and the new site alike, one with a single test worker; that one took an hour instead of four minutes. The lid was closed and the Mac was on battery, so macOS kept it in maintenance sleep with only short wakes; even plain Node timers fired up to 9.5 seconds late. These runs say nothing about the code. The last full run with the Mac awake passed (96), and the only code changed after it is admin-only (`admin.css`, `ContentList.tsx`), covered by the admin suite (11 passed). Both browser suites are re-run with the Mac awake and on power before the Sprint 7 commit.
+- **New packages:** `@vercel/schedules` 0.1.0 (pinned, beta), `@axe-core/playwright` (tests only).

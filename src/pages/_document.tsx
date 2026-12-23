@@ -5,10 +5,8 @@
  */
 import Document, { Head, Html, Main, NextScript } from "next/document";
 import { LEGACY_SCRIPTS } from "@/components/site/assets";
-
-/** Same as legacy: mark JS and returning visitors before first paint (drives preloader/curtain CSS). */
-const EARLY_SCRIPT =
-  "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mm-visited'))document.documentElement.classList.add('visited')}catch(e){}";
+// The inline script's text lives next to the CSP, which allows it by its hash.
+import { EARLY_SCRIPT } from "@/server/public-headers";
 
 export default class SiteDocument extends Document {
   render() {

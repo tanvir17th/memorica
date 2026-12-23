@@ -75,7 +75,7 @@ export function ContentList({ base, csrf, typeKey, scope, items, thumbs, trash, 
               style={dragging === x.id ? { opacity: 0.5 } : undefined}>
               {reorderable ? (
                 <td style={{ whiteSpace: "nowrap", width: 1 }}>
-                  <span aria-hidden="true" style={{ cursor: "grab", color: "var(--cream-4)", marginRight: 6 }}>⋮⋮</span>
+                  <span aria-hidden="true" style={{ cursor: "grab", color: "var(--cream-3)", marginRight: 6 }}>⋮⋮</span>
                   <button className="btn small" disabled={i === 0} aria-label={`Move “${x.title}” up`} onClick={() => move(i, i - 1)}>↑</button>{" "}
                   <button className="btn small" disabled={i === order.length - 1} aria-label={`Move “${x.title}” down`} onClick={() => move(i, i + 1)}>↓</button>
                 </td>

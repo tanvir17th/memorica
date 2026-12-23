@@ -122,6 +122,9 @@ export class FakeCloud implements Cloud {
     this.destroyed.push(publicId);
     return this.files.delete(publicId) ? "ok" : "not found";
   }
+  async list(type: ResourceType, prefix: string): Promise<string[]> {
+    return [...this.files.entries()].filter(([id, f]) => f.type === type && id.startsWith(prefix)).map(([id]) => id);
+  }
 }
 
 export function fakeCloud(): FakeCloud {

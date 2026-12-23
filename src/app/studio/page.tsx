@@ -2,9 +2,11 @@ import { sql } from "drizzle-orm";
 import { CONTENT_TYPES } from "@/admin/types";
 import { RefreshButton } from "@/components/studio/Bits";
 import { Shell } from "@/components/studio/Shell";
+import { SiteCheck } from "@/components/studio/SiteCheck";
 import { db } from "@/db/client";
 import { newRequestCount } from "@/server/contact/inbox";
 import { contentCounts } from "@/server/content/tables";
+import { latestIntegrity } from "@/server/integrity";
 import { requirePage } from "@/server/page-auth";
 import { can } from "@/server/rbac";
 
@@ -13,13 +15,14 @@ export const metadata = { title: "Overview" };
 export default async function Overview() {
   const { session, base, csrf } = await requirePage("account.self", "");
   const role = session.user.role;
-  const [counts, media, newRequests] = await Promise.all([
+  const [counts, media, newRequests, check] = await Promise.all([
     contentCounts(db),
     db.execute(sql`select count(*) filter (where deleted_at is null and status = 'ready')::int as ready,
       count(*) filter (where deleted_at is null and kind = 'image' and not is_decorative and btrim(alt_text) = '')::int as no_alt,
       count(*) filter (where deleted_at is null and status in ('processing', 'failed'))::int as unfinished
       from media_assets`),
     can(role, "requests.read") ? newRequestCount(db) : Promise.resolve(null),
+    latestIntegrity(db),
   ]);
   const m = media.rows[0] as { ready: number; no_alt: number; unfinished: number };
   return (
@@ -59,6 +62,7 @@ export default async function Overview() {
           <RefreshButton base={base} csrf={csrf} />
         </div>
       ) : null}
+      <SiteCheck base={base} report={check} />
     </Shell>
   );
 }

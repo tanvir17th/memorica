@@ -85,6 +85,8 @@ export async function loadContent(db: Database) {
     db.select().from(s.siteSettings).where(sql`${s.siteSettings.key} in ('contact', 'footer', 'page_meta')`),
   ]);
   const m = mediaLookup(mediaRows);
+  /** Ready files by their legacy path ("assets/img/..."), for page_meta's link-preview picture (seo.ts). */
+  const byLegacyPath = new Map(mediaRows.filter((r) => r.legacyPath && r.status === "ready" && !r.deletedAt).map((r) => [r.legacyPath!, r]));
 
   /* ---- settings ---- */
   const setting = <K extends SettingKey>(key: K): SettingValue<K> => {
@@ -197,5 +199,6 @@ export async function loadContent(db: Database) {
     team: teamRows.map((t) => ({ name: t.name, role: t.role, initials: t.initials, isLead: t.isLead, badge: t.badge })),
     items,
     slot,
+    assetAt: (path: string) => byLegacyPath.get(path) ?? null,
   };
 }

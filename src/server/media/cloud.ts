@@ -46,6 +46,8 @@ export type Cloud = {
   read(type: ResourceType, publicId: string, version: string, format: string, start: number, end: number): Promise<Uint8Array>;
   /** Deletes a file and its derived versions and clears it from the CDN. */
   destroy(type: ResourceType, publicId: string): Promise<"ok" | "not found">;
+  /** Public ids of every stored file of this type under the prefix (the daily integrity check, FR-127). */
+  list(type: ResourceType, prefix: string): Promise<string[]>;
 };
 
 export class CloudError extends Error {
@@ -150,6 +152,21 @@ function realCloud(cfg: CloudinaryConfig): Cloud {
       const r = (await res.json()) as { result?: string };
       if (r.result === "ok" || r.result === "not found") return r.result;
       throw new CloudError(`Cloudinary destroy ${publicId}: ${String(r.result).slice(0, 100)}`);
+    },
+    async list(type, prefix) {
+      // Admin API, 500 per page: one or two calls for this site (the free plan allows 500 an hour).
+      const ids: string[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 40; page++) {
+        const q = new URLSearchParams({ prefix, max_results: "500", ...(cursor ? { next_cursor: cursor } : {}) });
+        const res = await fetch(`${base}/resources/${type}/upload?${q}`, { headers: { authorization: basic }, signal: timed(30_000) });
+        if (!res.ok) await fail(res, `list ${type} ${prefix}`);
+        const r = (await res.json()) as { resources?: { public_id: string }[]; next_cursor?: string };
+        for (const x of r.resources ?? []) ids.push(x.public_id);
+        cursor = r.next_cursor;
+        if (!cursor) return ids;
+      }
+      throw new CloudError(`Cloudinary list ${type} ${prefix}: more than 20,000 files`);
     },
   };
 }

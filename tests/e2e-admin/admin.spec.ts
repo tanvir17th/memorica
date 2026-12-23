@@ -5,7 +5,9 @@
  * nonce; Sprint 6: a contact request in Requests and the Outbox. One
  * Owner's working session, test by test, in order.
  */
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import type { Result } from "axe-core";
 import { base32Decode, stepAt, totpCode } from "../../src/server/auth/totp";
 import { ADMIN, ADMIN_PATH, ORIGIN, OWNER, PUBLIC_PAGES } from "./fixtures";
 
@@ -33,6 +35,15 @@ async function publicHome(request: APIRequestContext) {
   return r.text();
 }
 
+/** The sitemap's lastmod (SEO-105): it moves when the live site changes, not when a draft is saved. */
+async function sitemapLastmod(request: APIRequestContext): Promise<string> {
+  const r = await request.get(`${ORIGIN}/sitemap.xml`);
+  expect(r.status()).toBe(200);
+  const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(await r.text())?.[1];
+  expect(lastmod).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  return lastmod!;
+}
+
 /** The questions on the public home page, in order (without the "01", "02"… the page puts before each). */
 async function publicQuestions(browser: Browser) {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -41,6 +52,20 @@ async function publicQuestions(browser: Browser) {
   const list = (await p.locator(".faq-q").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim().replace(/^\d{2}/, ""));
   await ctx.close();
   return list;
+}
+
+/**
+ * NFR-106 (Sprint 7): the screen as it is now passes axe's automatic WCAG
+ * 2.0/2.1/2.2 A and AA checks. A soft check, so one run lists every screen
+ * with a problem; the test still fails. Keyboard reorder (TC-013) and focus
+ * handling have their own tests; axe can't judge those.
+ */
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const describeViolation = (v: Result) =>
+  `${v.id} [${v.impact}] ${v.help} → ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join(" | ")}${v.nodes.length > 4 ? ` (+${v.nodes.length - 4} more)` : ""}`;
+async function expectAccessible(p: Page, screen: string) {
+  const { violations } = await new AxeBuilder({ page: p }).withTags(WCAG_TAGS).analyze();
+  expect.soft(violations.map(describeViolation), `axe: ${screen}`).toEqual([]);
 }
 
 test("TC-001: no public page, nor the 404 page, names the admin or signing in", async ({ request }) => {
@@ -52,7 +77,15 @@ test("TC-001: no public page, nor the 404 page, names the admin or signing in", 
     expect(/\b(admin|login|log in|sign in)\b/i.exec(html)?.[0] ?? null, path).toBeNull();
     expect(html, path).not.toContain("/_next/static");
   }
-  for (const path of ["/robots.txt", "/sitemap.xml"]) expect((await request.get(`${ORIGIN}${path}`)).status(), `${path} arrives in Sprint 7`).toBe(404);
+  // Sprint 7: robots.txt and the sitemap are public, so they must not name the admin either (SEC-107).
+  for (const path of ["/robots.txt", "/sitemap.xml"]) {
+    const r = await request.get(`${ORIGIN}${path}`);
+    expect(r.status(), path).toBe(200);
+    const body = await r.text();
+    expect(body.includes(ADMIN_PATH), path).toBe(false);
+    expect(/\b(admin|login|log in|sign in|studio|preview)\b/i.exec(body)?.[0] ?? null, path).toBeNull();
+  }
+  expect(await (await request.get(`${ORIGIN}/robots.txt`)).text()).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 });
 
 test("TC-002 / TC-008: without a session the admin shows only the sign-in form, never cached or indexed", async ({ request }) => {
@@ -91,6 +124,7 @@ test("first sign-in: password, authenticator set-up, backup codes, then the over
   await page.getByLabel("Password").fill("not the password at all");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Invalid email or password." })).toBeVisible();
+  await expectAccessible(page, "sign-in, wrong password");
 
   await page.getByLabel("Password").fill(OWNER.password);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -98,15 +132,18 @@ test("first sign-in: password, authenticator set-up, backup codes, then the over
   await expect(page.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
   const secret = (await page.locator("[data-totp-secret]").textContent())!.replace(/\s/g, "");
   expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+  await expectAccessible(page, "authenticator set-up");
 
   await page.getByLabel("Code from the app").fill("000000");
   await page.getByRole("button", { name: "Turn on and sign in" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "That code didn't work." })).toBeVisible();
+  await expectAccessible(page, "authenticator set-up, wrong code");
 
   await page.getByLabel("Code from the app").fill(totpCode(base32Decode(secret), stepAt(Date.now())));
   await page.getByRole("button", { name: "Turn on and sign in" }).click();
   await expect(page.getByRole("heading", { name: "Save your backup codes" })).toBeVisible();
   await expect(page.locator("[data-backup-codes] > div")).toHaveCount(10);
+  await expectAccessible(page, "backup codes");
   await page.getByRole("link", { name: "I saved them, continue" }).click();
   await page.waitForURL(`${ADMIN}/content/faqs`);
   await expect(page.getByRole("heading", { name: "Questions (FAQ)" })).toBeVisible();
@@ -117,6 +154,7 @@ test("first sign-in: password, authenticator set-up, backup codes, then the over
 });
 
 test("TC-010 for a question: a draft stays off the site until published; edits wait until published", async ({ request }) => {
+  const before = await sitemapLastmod(request);
   await page.getByRole("link", { name: "Add question" }).click();
   await page.getByRole("textbox", { name: "Question", exact: true }).fill(QUESTION);
   await page.getByRole("textbox", { name: "Answer", exact: true }).fill(ANSWER);
@@ -124,10 +162,13 @@ test("TC-010 for a question: a draft stays off the site until published; edits w
   await page.waitForURL(/\/content\/faqs\/\d+\?created=1$/);
   await expect(page.getByRole("status").filter({ hasText: "Created as a draft." })).toBeVisible();
   expect(await publicHome(request)).not.toContain(QUESTION);
+  expect(await sitemapLastmod(request), "a new draft doesn't change the sitemap").toBe(before);
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Published. The site shows it now." })).toBeVisible();
   expect(await publicHome(request)).toContain(QUESTION);
+  const published = await sitemapLastmod(request);
+  expect(published > before, "publishing moves the sitemap's lastmod").toBe(true);
 
   await page.getByRole("textbox", { name: "Question", exact: true }).fill(QUESTION_2);
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -135,11 +176,14 @@ test("TC-010 for a question: a draft stays off the site until published; edits w
   let home = await publicHome(request);
   expect(home).toContain(QUESTION);
   expect(home).not.toContain("Cox’s Bazar");
+  expect(await sitemapLastmod(request), "saving a draft of a live question doesn't change the sitemap").toBe(published);
 
+  await page.waitForTimeout(1100); // lastmod counts whole seconds
   await page.getByRole("button", { name: "Publish changes" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Published. The site shows it now." })).toBeVisible();
   home = await publicHome(request);
   expect(home).toContain("Cox’s Bazar");
+  expect(await sitemapLastmod(request) > published, "publishing the changes moves it again").toBe(true);
 });
 
 test("TC-030: a preview link shows the saved draft to anyone holding it, never indexed or cached; tampered links 404", async ({ browser, request }) => {
@@ -186,10 +230,13 @@ test("TC-013: reordering questions with the keyboard only; the public order foll
 });
 
 test("Trash takes the question off the site", async ({ request }) => {
+  const before = await sitemapLastmod(request);
+  await page.waitForTimeout(1100); // lastmod counts whole seconds
   await page.getByRole("link", { name: QUESTION_2 }).click();
   await page.getByRole("button", { name: "Move to Trash" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Moved to Trash." })).toBeVisible();
   expect(await publicHome(request)).not.toContain("Cox’s Bazar");
+  expect(await sitemapLastmod(request) > before, "removal moves the sitemap's lastmod").toBe(true);
 });
 
 test("Sprint 6: a contact request arrives under Requests; opening marks it read; archive, Outbox, delete", async ({ request }) => {
@@ -208,9 +255,11 @@ test("Sprint 6: a contact request arrives under Requests; opening marks it read;
   await expect(page.getByRole("heading", { name: "Requests", exact: true })).toBeVisible();
   // The count is its own box, so it is read as "Requests 1 new".
   await expect(page.getByRole("link", { name: "Requests 1 new" })).toHaveAttribute("aria-current", "page");
+  await expectAccessible(page, "requests, one new");
   await page.getByRole("link", { name: VISITOR }).click();
   await page.waitForURL(/\/requests\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: VISITOR })).toBeVisible();
+  await expectAccessible(page, "a request");
   await expect(page.locator(".badge.read")).toHaveText("Read");
   await expect(page.getByRole("link", { name: "Requests", exact: true })).toBeVisible(); // nothing new any more
   await expect(page.locator("pre.mail")).toHaveText("We’d like photos for a gaye holud in March.");
@@ -230,6 +279,7 @@ test("Sprint 6: a contact request arrives under Requests; opening marks it read;
   await expect(page.getByText("Email sending isn’t set up yet")).toBeVisible();
   await expect(page.getByRole("heading", { name: `New booking request — Other — ${VISITOR}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Thank you for contacting Memorica" })).toBeVisible();
+  await expectAccessible(page, "outbox");
 
   await page.goto(`${ADMIN}/requests?view=archived`);
   await page.getByRole("link", { name: VISITOR }).click();
@@ -237,10 +287,56 @@ test("Sprint 6: a contact request arrives under Requests; opening marks it read;
   await page.getByLabel("Type DELETE to confirm").fill("delete");
   await page.getByRole("button", { name: "Delete for good", exact: true }).click();
   await expect(page.getByText("Type DELETE to confirm.")).toBeVisible();
+  await expectAccessible(page, "delete dialog, wrong word");
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete for good", exact: true }).click();
   await page.waitForURL(`${ADMIN}/requests?deleted=1`);
   await expect(page.getByRole("status").filter({ hasText: "The request was deleted." })).toBeVisible();
+});
+
+test("NFR-106: every admin screen passes axe's WCAG 2.2 AA checks", async ({ browser }) => {
+  test.setTimeout(180_000);
+  /** The first link on the screen to an item under `prefix` (not the "add" link), if there is one. */
+  const firstItem = async (prefix: string) => {
+    const hrefs = await page.locator(`.main a[href^="${ADMIN}${prefix}/"], .main a[href^="/${ADMIN_PATH}${prefix}/"]`).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    return hrefs.find((h) => new RegExp(`${prefix}/(?!new\\b)[^/?#]+(\\?[^#]*)?$`).test(h)) ?? null;
+  };
+  const visit = async (path: string, screen: string) => {
+    const r = await page.goto(path.startsWith("http") ? path : `${ADMIN}${path}`);
+    expect.soft(r?.status(), screen).toBe(200);
+    await expectAccessible(page, screen);
+  };
+
+  await visit("", "overview");
+  for (const key of ["home", "chapters", "gallery", "services", "journey", "reviews", "faqs", "team", "blocks", "events", "slots", "settings"]) {
+    await visit(`/content/${key}`, `${key} list`);
+    const item = await firstItem(`/content/${key}`);
+    expect.soft(item, `${key}: an item to open`).not.toBeNull();
+    const canAdd = await page.getByRole("link", { name: /^Add / }).count();
+    if (item) await visit(item, `${key} editor`);
+    if (canAdd) await visit(`/content/${key}/new`, `new ${key} item`);
+  }
+  await visit("/content/gallery?scope=reels", "gallery list, another tab");
+  await visit("/media", "media library");
+  const asset = await firstItem("/media");
+  expect.soft(asset, "a file to open").not.toBeNull();
+  if (asset) await visit(asset, "a file");
+  await visit("/requests", "requests, empty inbox");
+  for (const [path, screen] of [["/users", "admins"], ["/audit", "audit log"], ["/account", "your account"]] as const) await visit(path, screen);
+
+  const signedOut = await browser.newContext();
+  const p = await signedOut.newPage();
+  for (const [path, screen] of [["/login", "sign-in"], ["/reset", "forgot password"], ["/reset/not-a-real-token", "reset link, invalid"], ["/invite/not-a-real-token", "invitation, invalid"]] as const) {
+    await p.goto(`${ADMIN}${path}`);
+    await expectAccessible(p, screen);
+  }
+  await p.goto(`${ADMIN}/login`);
+  await p.getByLabel("Email").fill(OWNER.email);
+  await p.getByLabel("Password").fill(OWNER.password);
+  await p.getByRole("button", { name: "Continue" }).click();
+  await p.waitForURL(/\/login\/code/);
+  await expectAccessible(p, "authenticator code");
+  await signedOut.close();
 });
 
 test("TC-006: after signing out, the old session cookie is refused", async ({ request }) => {

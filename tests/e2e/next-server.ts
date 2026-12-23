@@ -45,6 +45,8 @@ async function main() {
     RESEND_API_KEY: "", RESEND_API_URL: "", EMAIL_FROM: "", CONTACT_TO_EMAIL: "",
     // Test-only admin address and secret (the contact form hashes IPs and seals emails with it).
     ADMIN_PATH: "studio-test-path-x7", AUTH_SECRET: randomBytes(32).toString("base64url"),
+    // Canonical addresses, og:url and the sitemap are built for the production address (Sprint 7).
+    SITE_URL: "https://www.memorica.events",
   };
   await run("npx", ["next", "build"], env);
   await run("npx", ["next", "start", "-p", "4402"], env);

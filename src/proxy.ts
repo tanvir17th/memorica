@@ -15,26 +15,32 @@
  * or the admin is rewritten to the site's 404 page (src/pages/not-found.tsx)
  * with status 404, as before.
  *
- * The matcher leaves out "/", the public pages, /assets/ and Next's files:
- * they never pass through here, so they are served exactly as before at no
- * extra cost. A public file added later (robots.txt, sitemap.xml) must be
- * added to the matcher's exceptions too.
+ * The matcher leaves out "/", the public pages, /assets/, /robots.txt,
+ * /sitemap.xml (Sprint 7) and Next's files: they never pass through here, so
+ * they are served at no extra cost. Any other public address added later must
+ * be added to the matcher's exceptions too.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminRoute } from "@/admin/routes";
 import { previewTokenId } from "@/server/preview-token";
+import { publicHeaders } from "@/server/public-headers";
 
 export const config = {
-  matcher: ["/((?!_next/|_vercel/|__nextjs|assets/|(?:about|services|events|gallery|journey|contact)\\.html$).+)"],
+  matcher: ["/((?!_next/|_vercel/|__nextjs|assets/|(?:about|services|events|gallery|journey|contact)\\.html$|(?:robots\\.txt|sitemap\\.xml)$).+)"],
 };
 
 const ADMIN_PATH_RE = /^[a-z0-9][a-z0-9-]{10,62}[a-z0-9]$/;
 /** The only API addresses outside the admin. */
 const PUBLIC_API = new Set(["/api/revalidate", "/api/contact"]);
 
+/** The public pages' security headers (SEC-111), for the 404 page; next.config.ts sends them for the rest. */
+const PUBLIC_HEADERS = publicHeaders(process.env.NODE_ENV === "production");
+
 /** The site's own 404 page, with status 404. */
 function notFound(request: NextRequest) {
-  return NextResponse.rewrite(new URL("/not-found", request.url), { status: 404 });
+  const response = NextResponse.rewrite(new URL("/not-found", request.url), { status: 404 });
+  for (const h of PUBLIC_HEADERS) response.headers.set(h.key, h.value);
+  return response;
 }
 
 function origin(value: string | undefined, fallback: string): string {

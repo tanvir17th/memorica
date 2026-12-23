@@ -5,10 +5,11 @@
 import type { PageKey } from "@/db/content";
 import type { Content } from "./load";
 import { FIXED_EVENT_TYPES } from "@/admin/contact-form";
+import { seoFor } from "./seo";
 
 /** Data every page needs for its <head>, header, menu and footer. */
 function site(c: Content, page: PageKey) {
-  return { meta: c.pageMeta[page], contact: c.contact, footer: c.footer, chapterCount: c.chapters.length };
+  return { meta: c.pageMeta[page], seo: seoFor(c, page), contact: c.contact, footer: c.footer, chapterCount: c.chapters.length };
 }
 export type SiteProps = ReturnType<typeof site>;
 
