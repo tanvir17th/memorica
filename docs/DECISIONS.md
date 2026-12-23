@@ -232,7 +232,7 @@ The owner asked Claude to create the Neon project, set the URL and finish the da
   - Every commit and every file to be committed was searched for the values in `.env.local`, common key formats and personal details. None were found.
   - `.gitignore` now covers every env file, database dumps and `AGENTS.md`.
 
-  The history went to a `preview` branch only. There was no production branch; `main` will be created when production is approved. GitHub made `preview` the default branch because it is the only one.
+  The history went to a `preview` branch only, and GitHub made `preview` the default branch because it was the only one. `main` was added later at the baseline commit (below).
 - **Preview, separate from production (owner's request):**
   - **Neon:** branch `preview`, a copy of production, migrated to 0005 on its own. It went from 27 to 29 tables; every existing table kept its rows (595 in all). Production's `main` is still at 0002.
   - **Vercel:** project `memorica-preview` (team beta, Hobby): Next.js, Node 26.
@@ -247,4 +247,7 @@ The owner asked Claude to create the Neon project, set the URL and finish the da
   Checks on the live preview: all 7 pages load with their Cloudinary pictures; an unknown address gets the site's 404 page; the security headers are present; the sitemap and robots.txt work; `/studio` and `/api/jobs/*` answer 404; and the preview admin address leads to its sign-in page.
 
   The contact form refuses other sites. One request marked as spam ("Preview check"), sent on purpose, was stored and emailed nothing. Signed out, every address sends visitors to Vercel's sign-in page.
+- **GitHub connected (owner's request, 2026-12-23):** the owner gave Vercel's GitHub app access to `memorica` only, and `memorica-preview` is now connected to `tanvir17th/memorica`.
+  - **Production branch `main`:** Vercel accepts only a branch that exists, so `main` was created on GitHub at the baseline commit `26ecde3`, the original static site. It holds none of the new work, which goes into `main` only with the owner's approval.
+  - **Builds:** every push to `preview` deploys automatically as a Preview. The ignore rule skips every other branch, `main` included.
 - **Vercel's terms:** Hobby is for "your personal or non-commercial use" (Terms, section 4). The preview stays within Hobby's features, limits and fair-use list, and a Hobby team is paused, not billed, when it goes over a limit. Whether a private preview of a business's site counts as non-commercial is Vercel's decision; we can't confirm it, and the owner has been told. The live site on memorica.events needs a plan decision before launch.

@@ -146,7 +146,7 @@ A full copy of the site for checking changes before production. Nothing in it re
 
 | Part | What it is |
 | --- | --- |
-| Code | Branch `preview` of `tanvir17th/memorica`. Once the repository is connected to the Vercel project `memorica-preview`, every push to it is built there, and an ignore rule skips every other branch. Until then, deploy it from a Mac (below). |
+| Code | Branch `preview` of `tanvir17th/memorica`, connected to the Vercel project `memorica-preview`. Every push to it is built there as a Preview, and an ignore rule skips every other branch. The production branch is `main`. It holds the original static site (commit `26ecde3`) and gets the new site only with the owner's approval. |
 | Address | `https://memorica-preview-git-preview-beta-f29.vercel.app`, plus one address per deployment. All of them are behind Vercel Authentication: open them while signed in to Vercel. The project's own address, `memorica-preview.vercel.app`, serves nothing. |
 | Database | Neon branch `preview` of project `memorica`: a copy of production taken on 2026-12-23, migrated on its own. Changes there never reach production's `main` branch. |
 | Settings | Preview environment only, in Vercel. They have their own `ADMIN_PATH` and `AUTH_SECRET`, and no email key, so emails wait in the Outbox. A local copy is in `.env.preview.local` (git-ignored; never share it). |
@@ -156,7 +156,7 @@ A full copy of the site for checking changes before production. Nothing in it re
 - **The site refreshing its own pages:** Vercel Authentication would block this request too. "Protection Bypass for Automation" is switched on in the project, and the admin sends that secret with the request (`src/server/content/revalidate.ts`).
 - **Fresh data from production:** in the Neon console, reset branch `preview` from its parent. Everything done on the preview is lost. Then run the migrations on it again, with both connection strings taken from `.env.preview.local`. Never use `.env.local` for this: it points at production.
 - **Keep the placeholder deployment.** Vercel makes a new project's first deployment a Production one, even from GitHub. With the owner's approval, the first deployment of `memorica-preview` is a blank page. It was made with `vercel deploy --prod --skip-domain` from a folder holding only an empty `index.html` and a `vercel.json` of `{"framework": null}`. It has no settings, no database and no site code, and it isn't on any address. If every deployment of the project is deleted, Vercel's rule applies again to the next one.
-- **Deploying the preview without GitHub** (until the repository is connected). Use the exact commit on GitHub, never this folder, which holds env files and backups:
+- **Deploying the preview without GitHub** (only if the GitHub connection stops working). Use the exact commit on GitHub, never this folder, which holds env files and backups:
   1. `git fetch origin`, then `git archive origin/preview | tar -x -C <new empty folder>`.
   2. In that folder: `vercel deploy --project memorica-preview --scope beta-f29 --environment preview --yes`.
   3. `vercel alias set <deployment address> memorica-preview-git-preview-beta-f29.vercel.app --scope beta-f29`. The preview's `SITE_URL` is this address, used for search tags, the sitemap and invite and reset links.
