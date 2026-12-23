@@ -7,13 +7,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { isAdminRoute } from "@/admin/routes";
 import { proxy } from "@/proxy";
 import { COMMON_PASSWORDS } from "@/server/auth/common-passwords";
 import { hashPassword, needsRehash, passwordProblems, verifyPassword } from "@/server/auth/password";
 import { base32Decode, base32Encode, generateBackupCodes, hashBackupCode, otpauthUri, stepAt, totpCode, verifyTotp } from "@/server/auth/totp";
 import { hmac, open, safeEqual, seal } from "@/server/crypto";
+import { refreshSite, setRefresher } from "@/server/content/revalidate";
 import { csrfToken, sameOrigin, verifyCsrfToken } from "@/server/csrf";
 import { previewTokenId, signPreview } from "@/server/preview-token";
 import { TEST_ADMIN_PATH, testEnv } from "./harness";
@@ -250,5 +251,32 @@ describe("TC-001: nothing public names the admin", () => {
       expect(words.exec(text)?.[0] ?? null, f).toBeNull();
       expect(text.includes(TEST_ADMIN_PATH), f).toBe(false);
     }
+  });
+});
+
+describe("page refresh on a protected Vercel preview (Sprint 7)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+    setRefresher(null);
+  });
+  async function refreshHeaders() {
+    const seen: Headers[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      seen.push(new Headers(init.headers));
+      return Response.json({ ok: true, refreshed: ["/"], failed: [] });
+    });
+    setRefresher(null); // the real HTTP refresher, with fetch stubbed
+    const result = await refreshSite(new Request("https://preview.example/x"), ["/"]);
+    expect(result).toEqual({ ok: true, refreshed: ["/"], failed: [] });
+    return seen[0];
+  }
+
+  it("sends Vercel's bypass header only when the deployment has the secret", async () => {
+    expect((await refreshHeaders()).has("x-vercel-protection-bypass")).toBe(false);
+    process.env.VERCEL_AUTOMATION_BYPASS_SECRET = "bypass-secret-for-tests-0123456789";
+    const headers = await refreshHeaders();
+    expect(headers.get("x-vercel-protection-bypass")).toBe("bypass-secret-for-tests-0123456789");
+    expect(headers.get("x-revalidate-token")).toMatch(/^\d+\./);
   });
 });

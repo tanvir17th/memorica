@@ -21,11 +21,24 @@ export function revalidateToken(now = Date.now()): string {
 
 type Refresher = (origin: string, paths: string[]) => Promise<RefreshResult>;
 
+/**
+ * A Vercel preview behind Vercel Authentication refuses requests without a
+ * login, including this one from the site to itself. With "Protection Bypass
+ * for Automation" on, Vercel gives the deployment its secret as
+ * VERCEL_AUTOMATION_BYPASS_SECRET; sent as `x-vercel-protection-bypass`, it
+ * lets the request through, and Next passes it on to the page rebuilds that
+ * res.revalidate() requests. Unset (production, locally): no header.
+ */
+export function protectionBypassHeader(): Record<string, string> {
+  const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim();
+  return secret ? { "x-vercel-protection-bypass": secret } : {};
+}
+
 const overHttp: Refresher = async (origin, paths) => {
   try {
     const res = await fetch(`${origin}/api/revalidate`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-revalidate-token": revalidateToken() },
+      headers: { "content-type": "application/json", "x-revalidate-token": revalidateToken(), ...protectionBypassHeader() },
       body: JSON.stringify({ paths }),
       signal: AbortSignal.timeout(60_000),
     });
