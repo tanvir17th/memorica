@@ -240,3 +240,11 @@ The owner asked Claude to create the Neon project, set the URL and finish the da
     - Variables are set for Preview only: the database, its own `ADMIN_PATH` and `AUTH_SECRET`, the site address and Cloudinary. There is no email key.
     - Vercel Authentication covers every deployment. "Protection Bypass for Automation" is on, so the admin's page refresh gets through (`src/server/content/revalidate.ts`).
   - Details are in `docs/RUNBOOK.md`, section 9.
+- **Vercel plan (owner's decision, 2026-12-23):** the free Hobby plan only. No Pro plan, no Pro trial and nothing paid without the owner's explicit approval. The preview is for preview, testing and review only. Production goes to memorica.events later, separately, after the owner's review.
+- **First deployment (owner approved, 2026-12-23):** Vercel makes every new project's first deployment a Production one, from GitHub too ("The first deployment of a new project is always a production deployment", Vercel docs, Environments). So the first deployment of `memorica-preview` is a blank page. It has no settings, no database, no site code and no address (`--skip-domain`). Later deployments of other branches are previews.
+- **First preview (2026-12-23):** made from GitHub commit `286f014`, uploaded from the Mac, because Vercel's GitHub app can't see the repository yet; the owner has to grant it access. It was given the fixed preview address.
+
+  Checks on the live preview: all 7 pages load with their Cloudinary pictures; an unknown address gets the site's 404 page; the security headers are present; the sitemap and robots.txt work; `/studio` and `/api/jobs/*` answer 404; and the preview admin address leads to its sign-in page.
+
+  The contact form refuses other sites. One request marked as spam ("Preview check"), sent on purpose, was stored and emailed nothing. Signed out, every address sends visitors to Vercel's sign-in page.
+- **Vercel's terms:** Hobby is for "your personal or non-commercial use" (Terms, section 4). The preview stays within Hobby's features, limits and fair-use list, and a Hobby team is paused, not billed, when it goes over a limit. Whether a private preview of a business's site counts as non-commercial is Vercel's decision; we can't confirm it, and the owner has been told. The live site on memorica.events needs a plan decision before launch.
