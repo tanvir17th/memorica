@@ -228,3 +228,15 @@ The owner asked Claude to create the Neon project, set the URL and finish the da
   - To be measured again on the Vercel preview, over a real network, before production.
 - **A test run on a sleeping Mac:** two parity runs early on 2026-12-23 timed out on the old and the new site alike, one with a single test worker; that one took an hour instead of four minutes. The lid was closed and the Mac was on battery, so macOS kept it in maintenance sleep with only short wakes; even plain Node timers fired up to 9.5 seconds late. These runs say nothing about the code. The last full run with the Mac awake passed (96), and the only code changed after it is admin-only (`admin.css`, `ContentList.tsx`), covered by the admin suite (11 passed). Both browser suites are re-run with the Mac awake and on power before the Sprint 7 commit.
 - **New packages:** `@vercel/schedules` 0.1.0 (pinned, beta), `@axe-core/playwright` (tests only).
+- **GitHub (owner's request, 2026-12-23):** `tanvir17th/memorica` is public and was empty. Before the first push:
+  - Every commit and every file to be committed was searched for the values in `.env.local`, common key formats and personal details. None were found.
+  - `.gitignore` now covers every env file, database dumps and `AGENTS.md`.
+
+  The history went to a `preview` branch only. There was no production branch; `main` will be created when production is approved. GitHub made `preview` the default branch because it is the only one.
+- **Preview, separate from production (owner's request):**
+  - **Neon:** branch `preview`, a copy of production, migrated to 0005 on its own. It went from 27 to 29 tables; every existing table kept its rows (595 in all). Production's `main` is still at 0002.
+  - **Vercel:** project `memorica-preview` (team beta, Hobby): Next.js, Node 26.
+    - It builds only the `preview` branch.
+    - Variables are set for Preview only: the database, its own `ADMIN_PATH` and `AUTH_SECRET`, the site address and Cloudinary. There is no email key.
+    - Vercel Authentication covers every deployment. "Protection Bypass for Automation" is on, so the admin's page refresh gets through (`src/server/content/revalidate.ts`).
+  - Details are in `docs/RUNBOOK.md`, section 9.

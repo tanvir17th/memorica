@@ -12,6 +12,8 @@ How to run the Memorica site day to day: deploy, roll back, restore the database
 | Email | Resend, domain `memorica.events`. Sender `Memorica <hello@memorica.events>`; booking requests go to `hello@memorica.events`. |
 | Domain and DNS | Hostinger. `www.memorica.events` is the main address. |
 | Admin | `https://www.memorica.events/<ADMIN_PATH>/`. The address is the `ADMIN_PATH` setting in Vercel; it is linked from nowhere. |
+| Code | GitHub, `tanvir17th/memorica` (public). Branch `preview` deploys the preview; `main` becomes the production branch when production is approved. |
+| Preview | Vercel project `memorica-preview` with its own Neon branch `preview`, apart from production (section 9). |
 
 ## 1. Settings
 
@@ -36,12 +38,12 @@ Set in Vercel (Project → Settings → Environment Variables), separately for P
    - Take a backup (section 5).
    - `npm run db:status` shows what is applied; `npm run db:up` applies the rest. Both use `DATABASE_URL_UNPOOLED` (else `DATABASE_URL`) from `.env.local` or the environment, so check which database they name before going on.
    - Migrations so far only add things, so the code already live keeps working after them.
-3. **Preview:** `vercel deploy` prints a preview address. Check it:
+3. **Preview:** push to the `preview` branch. Vercel builds it in the `memorica-preview` project (section 9). `vercel ls memorica-preview` lists the builds. Check it:
    - every page, and an unknown address (status 404);
    - the contact form;
    - signing in to the admin and publishing a test change;
    - `/sitemap.xml` and `/robots.txt`.
-4. **Production:** `vercel promote <preview address>` makes the checked preview live, or `vercel deploy --prod` builds a new one.
+4. **Production:** set up only with the owner's approval: production settings, the production branch and the domain. The preview's database and settings are never production's.
 5. **After:**
    - Open the home page.
    - Check the admin overview: the Site check card, and no "Refresh" warning.
@@ -137,3 +139,19 @@ In every case: change the value in Vercel, redeploy, then remove the old key whe
   1. Admins → Disable the account (it is signed out at once).
   2. Change `ADMIN_PATH` and `AUTH_SECRET` (section 7).
   3. Read the Audit log.
+
+## 9. The preview
+
+A full copy of the site for checking changes before production. Nothing in it reaches production.
+
+| Part | What it is |
+| --- | --- |
+| Code | Branch `preview` of `tanvir17th/memorica`. Every push to it is built by the Vercel project `memorica-preview`. An ignore rule in that project skips every other branch. |
+| Address | `https://memorica-preview-git-preview-beta-f29.vercel.app`, plus one address per deployment. All of them are behind Vercel Authentication: open them while signed in to Vercel. |
+| Database | Neon branch `preview` of project `memorica`: a copy of production taken on 2026-12-23, migrated on its own. Changes there never reach production's `main` branch. |
+| Settings | Preview environment only, in Vercel. They have their own `ADMIN_PATH` and `AUTH_SECRET`, and no email key, so emails wait in the Outbox. A local copy is in `.env.preview.local` (git-ignored; never share it). |
+| Schedules | Switched off on previews (section 4). |
+
+- **The preview's first Owner:** run `npx tsx --env-file=.env.preview.local scripts/admin.ts create-owner`. It shows the preview database's host name; type it to confirm. The preview admin is at the preview address followed by `/<ADMIN_PATH>/`, where `ADMIN_PATH` is the one in `.env.preview.local`.
+- **The site refreshing its own pages:** Vercel Authentication would block this request too. "Protection Bypass for Automation" is switched on in the project, and the admin sends that secret with the request (`src/server/content/revalidate.ts`).
+- **Fresh data from production:** in the Neon console, reset branch `preview` from its parent. Everything done on the preview is lost. Then run the migrations on it again, with both connection strings taken from `.env.preview.local`. Never use `.env.local` for this: it points at production.
